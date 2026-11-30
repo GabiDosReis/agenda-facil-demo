@@ -106,13 +106,45 @@ function renderTopo() {
   if (u && u.perfil === 'admin_clinica') { menu += `<a class="link" href="${p}painel.html">Painel da clínica</a>`; acoes = '<button class="btn sec peq pilula" id="sair">Sair</button>'; }
   // Acrescenta 'Alterar senha' ao menu de quem está logado.
   menu += alterar;
-  // Escreve a barra no elemento #topo.
-  $('#topo').innerHTML = `<nav aria-label="Principal"><a class="marca" href="${b}index.html">${LOGO_SVG}${NOME_PRODUTO}</a><div class="menu">${menu}</div><div class="acoes"><button type="button" class="tema" id="tema"></button>${acoes}</div></nav>`;
-  // Botão de tema: mostra a lua (no claro) ou o sol (no escuro) e alterna ao clicar, salvando a escolha.
-  const bt = $('#tema');
-  const pintar = () => { const e = temaAtual() === 'escuro'; bt.innerHTML = e ? ICONE_SOL : ICONE_LUA; bt.title = e ? 'Usar tema claro' : 'Usar tema escuro'; bt.setAttribute('aria-label', bt.title); };
-  bt.onclick = () => { const n = temaAtual() === 'escuro' ? 'claro' : 'escuro'; try { localStorage.setItem('af_tema', n); } catch (e) {} aplicarTema(n); pintar(); };
+  // ===== VERSÃO CELULAR: botão de menu, menu lateral (gaveta) e barra de atalhos embaixo =====
+  // Desenhos pequenos (SVG) usados na gaveta e na barra de baixo.
+  const ic = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    casa: ic('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'), recursos: ic('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+    entrar: ic('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>'), criar: ic('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>'),
+    agendar: ic('<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'), meus: ic('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+    painel: ic('<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/>'), senha: ic('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),
+    fechar: ic('<path d="M5 5l14 14M19 5L5 19"/>'), menu: ic('<path d="M4 6h16M4 12h16M4 18h16"/>')
+  };
+  // Links da gaveta: os mesmos do menu do PC (a classe 'link' vira 'gaveta-link').
+  const linksGaveta = menu.replace(/class="link"/g, 'class="gaveta-link"');
+  // Botões da gaveta: Entrar e Criar conta (visitante) ou Sair (logado).
+  const acoesGaveta = u ? '<button type="button" class="btn sec pilula" data-sair>Sair</button>'
+    : `<a class="btn pilula" href="${p}acesso.html?acao=criar">Criar conta</a><a class="btn sec pilula" href="${p}acesso.html?acao=entrar">Entrar</a>`;
+  // Atalhos da barra de baixo (os destinos principais de cada tipo de pessoa).
+  const item = (href, icone, texto) => `<a class="baixo-item" href="${href}">${icone}<span>${texto}</span></a>`;
+  let baixo = item(b + 'index.html', I.casa, 'Início');
+  if (!u) baixo += item(p + 'recursos.html', I.recursos, 'Recursos') + item(p + 'acesso.html?acao=entrar', I.entrar, 'Entrar') + item(p + 'acesso.html?acao=criar', I.criar, 'Criar conta');
+  else if (u.perfil === 'paciente') baixo += item(p + 'agendar.html', I.agendar, 'Agendar') + item(p + 'meus-agendamentos.html', I.meus, 'Meus') + item(p + 'alterar-senha.html', I.senha, 'Senha');
+  else baixo += item(p + 'painel.html', I.painel, 'Painel') + item(p + 'alterar-senha.html', I.senha, 'Senha');
+  // Escreve a barra no elemento #topo (PC) e, junto, o botão de menu, a gaveta, o fundo escuro e a barra de baixo (celular).
+  $('#topo').innerHTML = `<nav aria-label="Principal"><a class="marca" href="${b}index.html">${LOGO_SVG}${NOME_PRODUTO}</a><div class="menu">${menu}</div><div class="acoes"><button type="button" class="tema" id="tema"></button>${acoes}</div><button type="button" class="btn-menu" id="btnMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta">${I.menu}</button></nav>`
+    + `<div class="veu" id="veu"></div><aside class="gaveta" id="gaveta" aria-label="Menu lateral"><div class="gaveta-topo"><a class="marca" href="${b}index.html">${LOGO_SVG}${NOME_PRODUTO}</a><button type="button" class="gaveta-fechar" id="gavetaFechar" aria-label="Fechar menu">${I.fechar}</button></div><div class="gaveta-links" role="navigation" aria-label="Menu">${linksGaveta}</div><div class="gaveta-acoes">${acoesGaveta}</div><button type="button" class="gaveta-tema" id="temaG"></button></aside>`
+    + `<div class="barra-baixo" role="navigation" aria-label="Atalhos">${baixo}</div>`;
+  // Botões de tema (o do topo, no PC, e o da gaveta, no celular): mostram lua ou sol e alternam ao clicar, salvando a escolha.
+  const bt = $('#tema'), bg = $('#temaG');
+  const pintar = () => { const e = temaAtual() === 'escuro'; bt.innerHTML = e ? ICONE_SOL : ICONE_LUA; bt.title = e ? 'Usar tema claro' : 'Usar tema escuro'; bt.setAttribute('aria-label', bt.title); bg.innerHTML = (e ? ICONE_SOL : ICONE_LUA) + `<span>${e ? 'Usar tema claro' : 'Usar tema escuro'}</span>`; };
+  const alternar = () => { const n = temaAtual() === 'escuro' ? 'claro' : 'escuro'; try { localStorage.setItem('af_tema', n); } catch (e) {} aplicarTema(n); pintar(); };
+  bt.onclick = alternar; bg.onclick = alternar;
   pintar();
+  // Gaveta: abre pelo botão de menu; fecha no X, no fundo escuro, na tecla Esc, ao tocar num link ou ao voltar para tela grande.
+  const gav = $('#gaveta'), veu = $('#veu'), bm = $('#btnMenu');
+  const abrirGaveta = () => { gav.classList.add('aberta'); veu.classList.add('aberta'); bm.setAttribute('aria-expanded', 'true'); document.body.classList.add('sem-rolagem'); $('#gavetaFechar').focus(); };
+  const fecharGaveta = () => { if (!gav.classList.contains('aberta')) return; gav.classList.remove('aberta'); veu.classList.remove('aberta'); bm.setAttribute('aria-expanded', 'false'); document.body.classList.remove('sem-rolagem'); bm.focus(); };
+  bm.onclick = abrirGaveta; veu.onclick = fecharGaveta; $('#gavetaFechar').onclick = fecharGaveta;
+  gav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { gav.classList.remove('aberta'); veu.classList.remove('aberta'); document.body.classList.remove('sem-rolagem'); }));
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharGaveta(); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 700) fecharGaveta(); });
   // Faixa de aviso: aparece quando a pessoa entrou com uma senha de exemplo (conhecida por todos).
   const antigo = document.getElementById('avisoSenha'); if (antigo) antigo.remove();
   if (u && u.trocar_senha && location.pathname.indexOf('alterar-senha') < 0) {
@@ -122,8 +154,10 @@ function renderTopo() {
   }
   // Marca o link da página atual.
   document.querySelectorAll('.topo a.link').forEach((a) => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page'); });
-  // Liga o botão Sair, se existir.
-  const s = $('#sair'); if (s) s.onclick = () => sair();
+  // Gaveta e barra de baixo: marca a página atual (compara também o ?acao= da tela de acesso).
+  document.querySelectorAll('.topo a.gaveta-link, .topo a.baixo-item').forEach((a) => { if (a.pathname === location.pathname && a.search === location.search) a.setAttribute('aria-current', 'page'); });
+  // Liga o botão Sair (do topo no PC e da gaveta no celular), se existirem.
+  document.querySelectorAll('#sair, [data-sair]').forEach((s) => { s.onclick = () => sair(); });
 }
 // Desenha o rodapé em todas as páginas.
 function renderRodape() {

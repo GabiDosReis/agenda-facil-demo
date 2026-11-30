@@ -341,3 +341,104 @@ html{scroll-behavior:smooth}
 :root[data-tema="escuro"] .chip{box-shadow:0 8px 22px rgba(0,0,0,.45)}
 /* Celulares estreitos: barra do topo mais compacta para nada sair da tela. */
 @media(max-width:480px){.topo nav{gap:.4rem}.topo .marca{padding:.3rem .75rem;font-size:1rem;gap:.35rem}.topo .marca img{height:22px}.topo .acoes{gap:.4rem;min-width:0}.topo .acoes .btn.peq{padding:.2rem .6rem;font-size:.85rem;white-space:nowrap}.tema{width:40px;height:40px}}
+
+/* ===== VERSÃO CELULAR: menu lateral (gaveta), botão de menu e barra de atalhos ===== */
+/* No PC essas peças não aparecem. */
+.btn-menu,.veu,.gaveta,.barra-baixo{display:none}
+/* Impede a página de rolar por trás quando o menu lateral está aberto. */
+body.sem-rolagem{overflow:hidden}
+@media(max-width:700px){
+  /* Topo: logo à esquerda e botão de menu à direita, numa linha só (o menu e os botões do PC saem daqui). */
+  .topo nav{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem .9rem}
+  .topo .menu,.topo .acoes{display:none}
+  /* Botão de menu (três riscos) com área de toque de 44px. */
+  .btn-menu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);cursor:pointer;padding:0}
+  .btn-menu:hover{background:var(--azul-fundo)}
+  /* Fundo escuro atrás da gaveta; clicar nele fecha o menu. */
+  .veu{display:block;position:fixed;inset:0;background:rgba(10,20,40,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:40}
+  .veu.aberta{opacity:1;visibility:visible}
+  /* Gaveta: painel que desliza da direita (86% da tela, no máximo 340px). */
+  .gaveta{display:flex;flex-direction:column;gap:1rem;position:fixed;top:0;right:0;bottom:0;width:min(86vw,340px);background:var(--azul-fundo);border-left:2px solid var(--azul-claro);border-radius:22px 0 0 22px;padding:1rem 1.1rem 1.3rem;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .28s ease,visibility .28s;z-index:41;box-shadow:-10px 0 30px rgba(10,20,40,.25)}
+  .gaveta.aberta{transform:none;visibility:visible}
+  /* Cabeçalho da gaveta: logo (pílula azul) e botão de fechar. */
+  .gaveta-topo{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .gaveta-fechar{width:44px;height:44px;border-radius:12px;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  /* Lista de links: cartão claro com uma linha por link, de 48px de altura. */
+  .gaveta-links{display:flex;flex-direction:column;background:var(--branco);border-radius:16px;padding:.4rem;box-shadow:var(--sombra)}
+  .gaveta-link{display:flex;align-items:center;min-height:48px;padding:0 .9rem;border-radius:10px;color:var(--texto);text-decoration:none;font-family:"Lora",Georgia,serif;font-weight:600}
+  .gaveta-link:hover,.gaveta-link[aria-current=page]{background:var(--azul-fundo);color:var(--azul-escuro)}
+  .gaveta-link[aria-current=page]{box-shadow:inset 4px 0 0 var(--botao)}
+  /* Botões de ação (Entrar, Criar conta ou Sair) ocupam a largura toda. */
+  .gaveta-acoes{display:flex;flex-direction:column;gap:.6rem}
+  .gaveta-acoes .btn{width:100%;min-height:48px;text-align:center;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  /* Botão do tema no fim da gaveta. */
+  .gaveta-tema{margin-top:auto;display:flex;align-items:center;gap:.6rem;min-height:48px;padding:0 1rem;border-radius:999px;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);font:inherit;font-weight:600;cursor:pointer}
+  /* Barra de atalhos fixa embaixo (como nos modelos): ícone e texto, um item ao lado do outro. */
+  .barra-baixo{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--branco);border-top:2px solid var(--azul-claro);padding:.35rem .4rem calc(.35rem + env(safe-area-inset-bottom));gap:.25rem;box-shadow:0 -4px 14px rgba(29,95,204,.10)}
+  .baixo-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:52px;border-radius:12px;color:var(--texto-suave);text-decoration:none;font-size:.72rem;font-weight:600}
+  .baixo-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .baixo-item[aria-current=page]{background:var(--azul-fundo);color:var(--azul-escuro)}
+  /* Espaço no fim da página para a barra de baixo não cobrir o rodapé nem as mensagens. */
+  body{padding-bottom:72px}
+  #aviso{bottom:5rem}
+}
+@media(prefers-reduced-motion:reduce){.gaveta,.veu{transition:none}}
+
+/* ===== CELULAR: TAMANHOS MENORES (mesma estrutura, só mais proporcional à tela) ===== */
+@media(max-width:700px){
+  /* Base menor: tudo que usa 'rem' (textos, espaços, margens) encolhe junto. */
+  html{font-size:14px}
+  main{padding:1rem .9rem 2.5rem}
+  /* Títulos mais compactos. */
+  h1{font-size:1.7rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.1rem}
+  .hero{padding:1.2rem 0 1.6rem;gap:1.2rem}
+  .hero h1{font-size:2rem}
+  .hero p.lead{font-size:1rem}
+  /* Quadrados coloridos com ícone: bem menores e com o ícone proporcional. */
+  .quadrado{max-width:110px;border-radius:18px}
+  .quadrado svg{width:48%;height:auto}
+  .linha-img,.linha-img.inv{gap:.9rem;margin:1.6rem 0}
+  /* Cartões e blocos de texto com menos espaço interno. */
+  .card,.texto-card{padding:1rem;border-radius:14px}
+  .texto-card{padding:1rem 1.1rem}
+  /* Botões e pílulas menores (ainda com altura confortável para o dedo). */
+  .btn{min-height:42px;padding:.4rem 1rem;font-size:.95rem}
+  .btn.peq{min-height:40px;font-size:.88rem}
+  .pilulas{padding:.5rem .7rem;gap:.45rem}
+  .pilulas a{min-height:38px;padding:.2rem .9rem;font-size:.9rem}
+  /* Vitrine da página inicial (mini-tela e cartões flutuantes) mais compacta. */
+  .vitrine{max-width:320px;padding:1.4rem .3rem 1.6rem}
+  .mock{padding:.8rem .9rem 1rem;border-radius:16px}
+  .mock-topo b{font-size:.95rem}
+  .mock-topo span{font-size:.7rem}
+  .mock-linha{padding:.4rem .65rem;margin-top:.4rem}
+  .mock-linha small{font-size:.65rem}
+  .mock-linha strong{font-size:.8rem}
+  .mock-horas{gap:.4rem;margin-top:.6rem}
+  .mock-horas span{padding:.3rem 0;font-size:.78rem;border-radius:8px}
+  .mock-btn{margin-top:.7rem;padding:.45rem;font-size:.85rem}
+  .chip{font-size:.7rem;padding:.3rem .65rem;gap:.35rem}
+  .chip svg{width:13px;height:13px}
+  /* Cartões de baixo ficam abaixo da mini-tela, sem cobrir o botão. */
+  .vitrine{padding-bottom:2.2rem}
+  .chip.c2{bottom:0;left:0}
+  .chip.c3{bottom:0;right:0}
+  /* Topo, menu e barra de baixo mais discretos. */
+  .topo nav{padding:.5rem .8rem}
+  .topo .marca{font-size:.95rem;padding:.25rem .8rem;min-height:38px}
+  .topo .marca img{height:20px}
+  .btn-menu{width:40px;height:40px;border-radius:10px}
+  .gaveta{width:min(78vw,300px);padding:.8rem .9rem 1rem;gap:.8rem}
+  .gaveta-fechar{width:40px;height:40px}
+  .gaveta-link{min-height:44px;font-size:.95rem}
+  .gaveta-acoes .btn,.gaveta-tema{min-height:44px;font-size:.92rem}
+  .barra-baixo{padding:.25rem .3rem calc(.25rem + env(safe-area-inset-bottom))}
+  .baixo-item{min-height:46px;font-size:.66rem}
+  .baixo-item svg{width:20px;height:20px}
+  body{padding-bottom:62px}
+  #aviso{bottom:4.4rem}
+  /* Rodapé menor. */
+  .rodape{margin:1.5rem .8rem .8rem;font-size:.9rem}
+}
