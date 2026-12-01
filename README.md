@@ -1,4 +1,4 @@
-# agenda_facil_demo# AgendaFácil
+# AgendaFácil
 
 Sistema de **agendamento de consultas** para clínicas e consultórios. O paciente escolhe a clínica, o profissional e um horário livre, e a clínica organiza a agenda do dia, os horários de trabalho, os bloqueios e os lembretes.
 
