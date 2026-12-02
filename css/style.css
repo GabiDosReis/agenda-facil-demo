@@ -442,3 +442,18 @@ body.sem-rolagem{overflow:hidden}
   /* Rodapé menor. */
   .rodape{margin:1.5rem .8rem .8rem;font-size:.9rem}
 }
+
+/* ===== CELULAR: BLOCOS COM ÍCONE AO LADO DO TEXTO E FAIXA DE ATALHOS COMPACTA ===== */
+@media(max-width:700px){
+  /* Blocos de recurso: ícone pequeno à esquerda e o texto ao lado (em vez de um embaixo do outro). */
+  .linha-img,.linha-img.inv{grid-template-columns:56px 1fr;gap:.8rem;align-items:start;margin:1rem 0}
+  .linha-img.inv .quadrado{order:0}
+  .quadrado{width:56px;max-width:56px;border-radius:14px}
+  .quadrado svg{width:54%;height:auto}
+  .linha-img .texto-card{padding:.8rem .95rem}
+  .linha-img .texto-card h2{font-size:1.1rem;margin-bottom:.3rem}
+  .linha-img .texto-card p{font-size:.95rem;margin:0 0 .5rem}
+  /* Faixa de atalhos (Pacientes, Clínicas, Horários, Segurança): menor e numa linha só quando couber. */
+  .pilulas{padding:.35rem .5rem;gap:.35rem;flex-wrap:wrap}
+  .pilulas a{min-height:32px;padding:.1rem .7rem;font-size:.8rem}
+}
