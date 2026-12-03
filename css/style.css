@@ -18,6 +18,7 @@ body{margin:0;font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-
 h1,h2,h3{line-height:1.2;margin:0 0 .5rem}
 /* Títulos em Fraunces; subtítulos em Lora. */
 h1{font-family:"Fraunces",Georgia,serif;font-weight:700}
+/* Títulos e abas usam a fonte Lora. */
 h2,h3,.tabs button,.tabs a{font-family:"Lora",Georgia,serif}
 /* Links na cor azul escura. */
 a{color:var(--azul-escuro)}
@@ -194,11 +195,13 @@ th{background:var(--azul-fundo)}
   .topo a.link{flex:none;min-height:44px;display:flex;align-items:center;padding:0 .7rem}
   /* Logo e botões alinhados na primeira linha. */
   .topo .marca{justify-self:start}
+  /* No celular o topo mostra só as ações compactas. */
   .topo .acoes{justify-self:end;gap:.4rem}
   /* Botões pequenos com área de toque maior. */
   .btn.peq{min-height:44px}
   /* Abas do painel: uma linha só, com rolagem horizontal. */
   .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* Abas do painel: não quebram linha e têm altura mínima para o toque. */
   .tabs button{flex:none;white-space:nowrap;min-height:44px}
   /* Grade de horários: 3 colunas folgadas no celular. */
   .horarios{grid-template-columns:repeat(3,1fr)}
@@ -223,15 +226,18 @@ th{background:var(--azul-fundo)}
 /* ===== RECURSOS / INÍCIO: atalhos funcionam de forma visível e itens decorativos não parecem botões ===== */
 /* Rolagem suave ao clicar nos atalhos (desligada para quem prefere menos movimento). */
 html{scroll-behavior:smooth}
+/* Respeita quem pede menos animação no sistema. */
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* O bloco de destino não gruda no topo da tela. */
 .linha-img,#seguro{scroll-margin-top:1.5rem}
 /* Atalhos: cursor de clique, foco visível e leve 'aperto' ao clicar (mesmo visual de antes). */
 .pilulas.sep a{cursor:pointer;transition:background .15s,transform .1s}
+/* Pílulas de navegação da página de recursos: efeito ao clicar e foco visível. */
 .pilulas.sep a:active{transform:scale(.96)}
 .pilulas.sep a:focus-visible{outline:3px solid var(--azul-escuro);outline-offset:2px}
 /* O bloco de destino pisca ao chegar (classe 'destaque' colocada pelo main.js). */
 .destaque .texto-card,.destaque.texto-card{animation:destaque 1.6s ease-out}
+/* Animação de destaque da seção para onde a rolagem levou. */
 @keyframes destaque{0%{box-shadow:0 0 0 5px var(--azul-medio)}100%{box-shadow:0 0 0 5px transparent}}
 /* Quadrados com ícone e o desenho da página inicial são só decoração: não reagem a mouse/toque e mostram cursor normal. */
 .quadrado,.comp,.comp *{pointer-events:none;user-select:none;cursor:default}
@@ -239,6 +245,7 @@ html{scroll-behavior:smooth}
 /* ===== ABAS "SOU PACIENTE / SOU CLÍNICA" (login e cadastro) ===== */
 /* Duas abas dividem a largura igualmente e o texto fica centralizado. */
 .tabs.dois{flex-wrap:nowrap}
+/* Abas: variação com duas abas iguais e estados de passar o mouse, página atual e foco. */
 .tabs.dois button,.tabs.dois a{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
 /* Abas feitas com link (cadastro): mesmo visual das abas de botão. */
 .tabs a{font-weight:600;text-decoration:none;padding:.7rem .75rem;border-bottom:4px solid transparent;margin-bottom:-2px;color:var(--texto-suave)}
@@ -253,6 +260,7 @@ html{scroll-behavior:smooth}
 .campo-senha input{flex:1 1 auto;min-width:0;width:auto}
 /* O botão: quadrado de 44px (bom para o toque), com a mesma borda azul e cantos dos campos. */
 .campo-senha .ver-senha{flex:0 0 auto;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--azul-claro);border-radius:8px;background:var(--branco);color:var(--azul-escuro);cursor:pointer}
+/* Botão de mostrar/ocultar senha dentro do campo. */
 .campo-senha .ver-senha:hover{background:var(--azul-fundo)}
 .campo-senha .ver-senha:focus-visible{outline:3px solid var(--azul-escuro);outline-offset:1px}
 /* Quando a senha está visível (olho riscado), o botão fica destacado em azul. */
@@ -263,6 +271,7 @@ html{scroll-behavior:smooth}
 .escolha{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;max-width:760px;margin:0 auto}
 /* Cartão grande clicável (é um link inteiro). */
 .escolha-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.4rem;background:var(--azul-fundo);border:2px solid var(--azul-fundo);border-radius:24px;padding:2rem 1.4rem;text-decoration:none;color:var(--texto);transition:border-color .15s,transform .15s}
+/* Cartões de escolha entre paciente e clínica: efeito ao passar o mouse e ao focar. */
 .escolha-card:hover,.escolha-card:focus-visible{border-color:var(--azul);transform:translateY(-2px)}
 .escolha-card h2{margin:.3rem 0 0}
 .escolha-card p{margin:0 0 .8rem;max-width:30ch}
@@ -274,11 +283,13 @@ html{scroll-behavior:smooth}
 
 /* ===== FAIXA DE AVISO (senha de exemplo) ===== */
 .faixa-aviso{background:#FEF3C7;color:#78350F;text-align:center;padding:.6rem 1rem;font-weight:600;font-size:.95rem}
+/* Faixa de aviso (senha de exemplo): cor do link. */
 .faixa-aviso a{color:#78350F}
 
 /* ===== VISUAL REFINADO + LOGO + BOTÃO DE TEMA ===== */
 /* Cartões com sombra suave e transição suave nas cores dos botões. */
 .card{box-shadow:var(--sombra)}
+/* Transições suaves nos botões, horários e abas. */
 .btn,.horario,.tabs button,.tabs a{transition:background .15s,color .15s,border-color .15s}
 /* Logo (ícone de calendário) ao lado do nome na barra do topo. */
 .topo .marca{display:inline-flex;align-items:center;gap:.5rem;font-family:"Fraunces",Georgia,serif;font-size:1.15rem}
@@ -288,9 +299,11 @@ html{scroll-behavior:smooth}
 .logo-completo{max-width:min(320px,80%);height:auto}
 /* Botão redondo que alterna entre tema claro e escuro (44px = bom para toque). */
 .tema{width:44px;height:44px;border-radius:50%;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+/* Botão de tema (sol/lua) ao passar o mouse. */
 .tema:hover{background:var(--azul-fundo)}
 /* No tema escuro: o botão secundário fica transparente com contorno azul claro. */
 :root[data-tema="escuro"] .btn.sec{background:transparent;color:var(--azul-escuro);border-color:var(--azul-escuro)}
+/* Faixa de aviso no tema escuro. */
 :root[data-tema="escuro"] .faixa-aviso{background:#3B2F0B;color:#FDE68A}
 :root[data-tema="escuro"] .faixa-aviso a{color:#FDE68A}
 
@@ -299,6 +312,7 @@ html{scroll-behavior:smooth}
 .vitrine{position:relative;padding:1.6rem 1.2rem 2rem;max-width:460px;margin:0 auto;width:100%;box-sizing:border-box}
 /* Mini-tela: um cartão branco que imita a tela de agendar. */
 .mock{background:var(--branco);border:2px solid var(--azul-claro);border-radius:20px;padding:1.1rem 1.2rem 1.3rem;box-shadow:0 18px 40px rgba(29,95,204,.18);animation:sobe .7s ease both}
+/* Mockup da vitrine na página inicial: cabeçalho, linhas e horários de exemplo. */
 .mock-topo{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem}
 .mock-topo b{font-family:"Lora",Georgia,serif;font-size:1.05rem}
 .mock-topo span{font-size:.8rem;color:var(--texto-suave)}
@@ -315,6 +329,7 @@ html{scroll-behavior:smooth}
 .mock-btn{margin-top:.9rem;background:var(--botao);color:#fff;text-align:center;font-weight:700;border-radius:999px;padding:.6rem}
 /* Cartões flutuantes: sombra, ícone e leve movimento para cima e para baixo. */
 .chip{position:absolute;display:flex;align-items:center;gap:.45rem;background:var(--branco);border:2px solid var(--azul-claro);border-radius:999px;padding:.45rem .9rem;font-weight:700;font-size:.85rem;box-shadow:0 8px 22px rgba(29,95,204,.18);white-space:nowrap;animation:sobe .7s ease both,flutua 5s ease-in-out infinite}
+/* Chips flutuantes ao redor do mockup (ícones decorativos). */
 .chip svg{flex:none}
 .chip.c1{top:.2rem;right:-.2rem;color:var(--sucesso);animation-delay:.3s,.3s}
 .chip.c2{bottom:2.2rem;left:-.4rem;color:var(--azul-escuro);animation-delay:.6s,1.2s}
@@ -324,12 +339,14 @@ html{scroll-behavior:smooth}
 .chip span{color:var(--texto)}
 /* Animações: entrada (sobe), flutuar e pulsar. */
 @keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Animações dos chips: flutuar e pulsar. */
 @keyframes flutua{0%,100%{translate:0 0}50%{translate:0 -7px}}
 @keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(60,141,255,.5)}50%{box-shadow:0 0 0 7px rgba(60,141,255,0)}}
 /* Os cartões flutuantes são só enfeite: não são clicáveis. */
 .chip,.chip *{pointer-events:none;user-select:none;cursor:default}
 /* A mini-tela é um link: mãozinha, leve elevação ao passar o mouse e contorno ao usar o teclado. */
 .mock{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+/* Mockup clicável: sobe ao passar o mouse e mostra foco para teclado. */
 .mock:hover{transform:translateY(-4px);box-shadow:0 22px 46px rgba(29,95,204,.28)}
 .mock:focus-visible{outline:3px solid var(--azul);outline-offset:4px}
 .mock:hover .mock-btn{background:var(--botao-hover)}
@@ -337,6 +354,7 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.mock,.chip,.mock-horas .sel{animation:none!important}}
 /* Celular: cartões menores e sem sair da tela. */
 @media(max-width:600px){.vitrine{padding:1.6rem .4rem 2rem}.chip{font-size:.78rem;padding:.35rem .7rem}.chip.c1{right:0}.chip.c2{left:0}}
+/* Sombras mais fortes no tema escuro. */
 :root[data-tema="escuro"] .mock{box-shadow:0 18px 40px rgba(0,0,0,.5)}
 :root[data-tema="escuro"] .chip{box-shadow:0 8px 22px rgba(0,0,0,.45)}
 /* Celulares estreitos: barra do topo mais compacta para nada sair da tela. */
@@ -347,12 +365,14 @@ html{scroll-behavior:smooth}
 .btn-menu,.veu,.gaveta,.barra-baixo{display:none}
 /* Impede a página de rolar por trás quando o menu lateral está aberto. */
 body.sem-rolagem{overflow:hidden}
+/* Regras do celular (até 700px): esconde o menu de computador e usa gaveta lateral e barra inferior. */
 @media(max-width:700px){
   /* Topo: logo à esquerda e botão de menu à direita, numa linha só (o menu e os botões do PC saem daqui). */
   .topo nav{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem .9rem}
   .topo .menu,.topo .acoes{display:none}
   /* Botão de menu (três riscos) com área de toque de 44px. */
   .btn-menu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);cursor:pointer;padding:0}
+  /* Botão que abre o menu lateral e o véu escuro que cobre a tela. */
   .btn-menu:hover{background:var(--azul-fundo)}
   /* Fundo escuro atrás da gaveta; clicar nele fecha o menu. */
   .veu{display:block;position:fixed;inset:0;background:rgba(10,20,40,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:40}
@@ -362,6 +382,7 @@ body.sem-rolagem{overflow:hidden}
   .gaveta.aberta{transform:none;visibility:visible}
   /* Cabeçalho da gaveta: logo (pílula azul) e botão de fechar. */
   .gaveta-topo{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  /* Gaveta lateral: botão fechar, links e ações. */
   .gaveta-fechar{width:44px;height:44px;border-radius:12px;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   /* Lista de links: cartão claro com uma linha por link, de 48px de altura. */
   .gaveta-links{display:flex;flex-direction:column;background:var(--branco);border-radius:16px;padding:.4rem;box-shadow:var(--sombra)}
@@ -375,6 +396,7 @@ body.sem-rolagem{overflow:hidden}
   .gaveta-tema{margin-top:auto;display:flex;align-items:center;gap:.6rem;min-height:48px;padding:0 1rem;border-radius:999px;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);font:inherit;font-weight:600;cursor:pointer}
   /* Barra de atalhos fixa embaixo (como nos modelos): ícone e texto, um item ao lado do outro. */
   .barra-baixo{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--branco);border-top:2px solid var(--azul-claro);padding:.35rem .4rem calc(.35rem + env(safe-area-inset-bottom));gap:.25rem;box-shadow:0 -4px 14px rgba(29,95,204,.10)}
+  /* Barra inferior com atalhos e destaque da página atual. */
   .baixo-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:52px;border-radius:12px;color:var(--texto-suave);text-decoration:none;font-size:.72rem;font-weight:600}
   .baixo-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .baixo-item[aria-current=page]{background:var(--azul-fundo);color:var(--azul-escuro)}
@@ -382,12 +404,14 @@ body.sem-rolagem{overflow:hidden}
   body{padding-bottom:72px}
   #aviso{bottom:5rem}
 }
+/* Sem animação da gaveta para quem pede menos movimento. */
 @media(prefers-reduced-motion:reduce){.gaveta,.veu{transition:none}}
 
 /* ===== CELULAR: TAMANHOS MENORES (mesma estrutura, só mais proporcional à tela) ===== */
 @media(max-width:700px){
   /* Base menor: tudo que usa 'rem' (textos, espaços, margens) encolhe junto. */
   html{font-size:14px}
+  /* Tamanhos reduzidos para telas pequenas: margens, títulos e hero. */
   main{padding:1rem .9rem 2.5rem}
   /* Títulos mais compactos. */
   h1{font-size:1.7rem}
@@ -457,3 +481,179 @@ body.sem-rolagem{overflow:hidden}
   .pilulas{padding:.35rem .5rem;gap:.35rem;flex-wrap:wrap}
   .pilulas a{min-height:32px;padding:.1rem .7rem;font-size:.8rem}
 }
+
+/* ===== ABA INDICADORES: cartões de números e gráficos em SVG ===== */
+/* Grades: 4 cartões pequenos em cima e 2 colunas de gráficos. */
+.grade4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1rem}
+.grade2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1rem;margin-bottom:1rem}
+/* Cartão de número (KPI): título, número grande e nota. */
+.kpi{display:flex;flex-direction:column;gap:.15rem;margin-bottom:0}
+.kpi-t{font-size:.9rem;color:var(--texto-suave)}
+.kpi-v{font-family:"Fraunces",Georgia,serif;font-size:2rem;line-height:1.1;color:var(--azul-escuro)}
+/* Aviso de dados de demonstração. */
+.faixa-demo{background:var(--azul-fundo);border:1px solid var(--azul-claro);border-radius:var(--raio);padding:.6rem .9rem}
+/* Legenda dos gráficos: quadradinhos de cor e texto. */
+.legenda{font-size:.85rem;color:var(--texto-suave);margin:0 0 .4rem;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:.5rem}
+.sw:first-of-type{margin-left:0}
+/* O gráfico ocupa a largura do cartão e cresce na proporção. */
+.grafico{width:100%;height:auto;display:block}
+.grafico text{fill:var(--texto-suave);font-size:16px;font-family:"Source Serif 4",Georgia,serif}
+.grafico .g-valor{fill:var(--texto);font-weight:600}
+/* Cores: barras azuis e verdes, linha e pontos em azul escuro, grade discreta. */
+.g-a{fill:var(--azul);background:var(--azul)}
+.g-b{fill:var(--sucesso);background:var(--sucesso)}
+.g-grade{stroke:var(--azul-claro);stroke-width:1}
+.g-linha{fill:none;stroke:var(--azul-escuro);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.g-ponto{fill:var(--azul-escuro);stroke:var(--branco);stroke-width:2}
+/* Celular: cartões e gráficos mais compactos. */
+@media(max-width:700px){.kpi-v{font-size:1.6rem}.grade2{grid-template-columns:1fr}.grafico text{font-size:17px}}
+
+/* ===== PÁGINAS DE VENDA (PIT) ===== */
+/* Abertura da página: texto centralizado. */
+.pit-hero{text-align:center;padding:2.5rem 0 1.5rem;max-width:820px;margin:0 auto}
+/* Etiqueta pequena acima do título. */
+.pit-selo{display:inline-block;background:var(--azul-fundo);color:var(--azul-escuro);font-weight:700;border-radius:999px;padding:.25rem .9rem;margin:0 0 .8rem}
+/* Linha de botões. */
+.pit-acoes{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem}
+/* Cada seção da página. */
+.pit-sec{margin:3rem 0;scroll-margin-top:1.5rem}
+.pit-sec>h2{margin-bottom:1rem}
+/* Cartão de conteúdo. */
+.pit-card{background:var(--azul-fundo);border-radius:18px;padding:1.2rem 1.3rem;display:flex;flex-direction:column;gap:.35rem}
+.pit-card h3{margin:0}
+.pit-card p{margin:0}
+.pit-card.destaque{outline:3px solid var(--azul-escuro)}
+/* Bolinha numerada dos passos. */
+.pit-num{width:34px;height:34px;border-radius:50%;background:var(--azul-escuro);color:var(--branco);display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+/* Preço dos planos. */
+.pit-preco{font-size:2rem;font-weight:800;color:var(--azul-escuro)}
+.pit-preco small{font-size:1rem;font-weight:600;color:var(--texto-suave)}
+/* Perguntas e respostas (abre e fecha). */
+.pit-duvida{background:var(--azul-fundo);border-radius:14px;padding:.8rem 1.1rem;margin:.6rem 0}
+.pit-duvida summary{cursor:pointer;font-weight:700;min-height:32px}
+.pit-duvida p{margin:.5rem 0 0}
+/* Chamada final. */
+.pit-final{text-align:center;margin:3rem 0}
+.pit-final p{margin-left:auto;margin-right:auto}
+
+/* Simulador: formulário à esquerda e resultados à direita. */
+.sim{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:1.2rem;align-items:start}
+.sim-form{background:var(--azul-fundo);border-radius:18px;padding:1rem 1.2rem 1.3rem}
+.sim-cen{display:flex;gap:.4rem;flex-wrap:wrap}
+.sim-cen .btn[aria-pressed="true"]{background:var(--botao);color:#fff}
+.sim-linha{display:flex;align-items:center;gap:.6rem}
+.sim-linha input{flex:1 1 auto;min-width:0}
+.sim-res{display:grid;gap:1rem}
+/* Destaque azul com o número principal. */
+.sim-grande{background:var(--botao);color:#fff;border-radius:18px;padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.2rem}
+.sim-grande strong{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1}
+.sim-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
+.sim-cards strong{font-size:1.7rem;color:var(--azul-escuro)}
+/* Gráfico de barras dos cenários. */
+.sim-barra{display:grid;grid-template-columns:150px 1fr auto;gap:.6rem;align-items:center;margin:.5rem 0}
+.sim-trilho{background:var(--branco);border-radius:999px;height:16px;overflow:hidden}
+.sim-trilho i{display:block;height:100%;background:var(--botao);border-radius:999px;transition:width .25s}
+.sim-trilho i.neg{background:var(--atencao)}
+@media(max-width:800px){.sim{grid-template-columns:1fr}.sim-barra{grid-template-columns:1fr auto}.sim-barra .sim-trilho{grid-column:1/-1;order:3}}
+
+/* Aba Indicadores: barra de período e exportação, variação do comparativo. */
+.ind-barra{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:.5rem 0 1rem}
+.ind-per{display:flex;gap:.4rem;flex-wrap:wrap}
+.ind-per .btn[aria-pressed="true"]{background:var(--botao);color:#fff}
+.var{font-weight:700;white-space:nowrap}
+.var.ok{color:var(--sucesso)}
+.var.ruim{color:var(--erro)}
+.grade2>*,.grade4>*{min-width:0}
+
+/* ===== CALENDÁRIO MENSAL (painel, Meus agendamentos e página inicial) ===== */
+/* Cabeçalho: setas, mês e botão Hoje. */
+.cal-topo{display:flex;align-items:center;gap:.5rem;margin-bottom:.7rem}
+.cal-topo h3{flex:1;text-align:center;margin:0}
+/* Dias da semana e grade de 7 colunas (min-width:0 evita estourar a largura). */
+.cal-sem,.cal-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-sem span{text-align:center;font-size:.8rem;font-weight:700;color:var(--texto-suave);padding:.2rem 0}
+/* Cada dia é um botão com número e até duas marcas. */
+.cal-dia{font:inherit;color:var(--texto);background:var(--branco);border:1px solid var(--azul-claro);border-radius:10px;min-height:86px;padding:.25rem;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden;transition:background .15s,border-color .15s,transform .12s}
+.cal-dia:hover{background:var(--azul-fundo);transform:translateY(-1px)}
+.cal-dia.hoje b{background:var(--botao);color:#fff;border-radius:999px;padding:0 .45rem;align-self:flex-start}
+.cal-dia.sel{border-color:var(--azul-escuro);box-shadow:0 0 0 2px var(--azul-escuro)}
+.cal-vazio{min-height:0}
+/* Marcas coloridas de cada consulta (cor por situação). */
+.cal-it{display:block;font-style:normal;font-size:.72rem;line-height:1.25;padding:1px 5px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--azul-fundo);color:var(--azul-escuro);border-left:3px solid var(--azul)}
+.cal-it.concluido{background:var(--ok-fundo);color:var(--sucesso);border-left-color:var(--sucesso)}
+.cal-it.faltou,.cal-it.cancelado{background:var(--erro-fundo);color:var(--erro);border-left-color:var(--erro)}
+.cal-it.cancelado{text-decoration:line-through}
+.cal-mais{font-style:normal;font-size:.72rem;color:var(--texto-suave);padding-left:4px}
+/* Contador de consultas: só aparece no celular. */
+.cal-n{display:none;font-style:normal;font-size:.8rem;font-weight:700;background:var(--botao);color:#fff;border-radius:999px;align-self:center;padding:0 .5rem}
+.cal-leg{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0 0}
+.cal-leg .cal-it{display:inline-block}
+.cal-det{margin-top:.6rem}
+.cal-det:empty{display:none}
+@media(max-width:700px){.cal-dia{min-height:52px;align-items:center}.cal-dia .cal-it,.cal-dia .cal-mais{display:none}.cal-n{display:inline-block}.cal-topo h3{font-size:1.05rem}}
+
+/* ===== SINO DE AVISOS (paciente) ===== */
+.sino-box{position:relative}
+.sino{position:relative;width:44px;height:44px;border-radius:12px;border:2px solid var(--azul-claro);background:var(--branco);color:var(--azul-escuro);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .15s,transform .15s}
+.sino:hover{background:var(--azul-fundo);transform:translateY(-1px)}
+/* Bolinha com o número de avisos novos (balança de leve para chamar atenção). */
+.sino-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--erro);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;animation:pulsa-n 2.4s ease-in-out infinite}
+@keyframes pulsa-n{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+/* Painel que abre embaixo do sino. */
+.sino-painel{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,86vw);background:var(--branco);border:2px solid var(--azul-claro);border-radius:14px;box-shadow:0 14px 34px rgba(10,20,40,.25);padding:.8rem;z-index:45;display:flex;flex-direction:column;gap:.5rem;animation:sobe .2s ease both}
+.sino-painel[hidden]{display:none}
+.sino-painel h3{margin:0}
+.sino-item{display:block;text-decoration:none;color:var(--texto);background:var(--azul-fundo);border-left:5px solid var(--azul);border-radius:8px;padding:.5rem .7rem;transition:transform .15s}
+.sino-item:hover{transform:translateX(2px)}
+.sino-item.urg{border-left-color:var(--atencao)}
+.sino-item span{display:block;font-size:.85rem;color:var(--texto-suave)}
+@media(max-width:700px){.sino-box{margin-left:auto}}
+
+/* ===== PÁGINA INICIAL: passos e calendário de exemplo ===== */
+.home-passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:2rem 0}
+.home-passo{background:var(--azul-fundo);border-radius:var(--raio);padding:1.2rem;text-align:center}
+.home-passo p{margin:.2rem 0 0;color:var(--texto-suave)}
+.home-cal{display:grid;grid-template-columns:1fr 1.3fr;gap:1.5rem;align-items:center;margin:2.5rem 0}
+.home-cal .card{margin:0}
+@media(max-width:800px){.home-cal{grid-template-columns:1fr}}
+
+/* ===== ANIMAÇÕES E FLUIDEZ ===== */
+/* Rolagem suave ao ir para uma seção da página. */
+html{scroll-behavior:smooth}
+/* Entrada escalonada do texto da abertura da página inicial. */
+.hero>div:first-child>*{animation:sobe .6s ease both}
+.hero>div:first-child>*:nth-child(2){animation-delay:.1s}
+.hero>div:first-child>*:nth-child(3){animation-delay:.2s}
+/* Blocos que aparecem ao rolar (a classe 'rev' é colocada pelo JavaScript; sem JavaScript tudo fica visível). */
+.rev{opacity:0;transform:translateY(18px);transition:opacity .55s ease var(--rev-atraso,0ms),transform .55s ease var(--rev-atraso,0ms)}
+.rev.rev-ok{opacity:1;transform:none}
+/* Troca de aba do painel: o conteúdo aparece suavemente. */
+[data-painel]:not([hidden]){animation:aparece .28s ease both}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Botões: sobem um pouco ao passar o mouse e afundam ao clicar. */
+.btn{transition:background .15s,color .15s,border-color .15s,transform .12s,box-shadow .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px rgba(29,95,204,.22)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98);box-shadow:none}
+/* Cartões de listas e passos: leve elevação ao passar o mouse. */
+.grade3>.card,.pit-card,.home-passo{transition:transform .2s,box-shadow .2s}
+.grade3>.card:hover,.pit-card:hover,.home-passo:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(29,95,204,.16)}
+/* Mensagem flutuante (aviso): entra deslizando de baixo. */
+#aviso{animation:sobe-aviso .25s ease both}
+@keyframes sobe-aviso{from{opacity:0;margin-bottom:-10px}to{opacity:1;margin-bottom:0}}
+/* Troca de tema claro/escuro sem "piscar". */
+body,.card,.topo,.cal-dia,.sino,.sino-painel{transition:background-color .3s,color .3s,border-color .3s}
+/* Quem pediu menos movimento no sistema não vê animações nem rolagem suave. */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rev{opacity:1;transform:none;transition:none}
+  .hero>div:first-child>*,[data-painel],#aviso,.sino-painel,.sino-n{animation:none!important}
+  .btn,.cal-dia,.sino,.grade3>.card,.pit-card,.home-passo,.sino-item{transition:none!important;transform:none!important}
+}
+
+/* ===== POLÍTICA DE PRIVACIDADE: leitura confortável de um texto longo ===== */
+.politica h2{margin-top:1.8rem;scroll-margin-top:1rem;font-size:1.3rem}
+.politica ul,.politica ol{padding-left:1.3rem}
+.politica li{margin:.3rem 0}
+.politica th,.politica td{border:1px solid var(--azul-claro);padding:.5rem .7rem;text-align:left;vertical-align:top}
+.politica th{background:var(--azul-fundo)}
