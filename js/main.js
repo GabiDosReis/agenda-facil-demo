@@ -16,6 +16,7 @@ const hoje = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
 const fmtDia = (d) => d.split('-').reverse().join('/');
 // Monta o texto de um período de bloqueio (ex.: '10/11/2026 até 15/11/2026').
 const fmtPeriodo = (b) => {
+  // Início e fim da consulta; mostra o fim só como hora quando é no mesmo dia.
   const i = b.inicio, f = b.fim;
   // Início: só a data se o bloqueio começa à meia-noite; senão, data e hora.
   const ini = i.endsWith('T00:00') ? fmtDia(i.slice(0, 10)) : fmtData(i);
@@ -61,9 +62,11 @@ const NOME_PRODUTO = 'AgendaFácil';
 const LOGO_SVG = `<img src="${base()}img/logo-icone-branco.png" alt="" width="28" height="26">`;
 // Desenhos da lua (ativar escuro) e do sol (voltar ao claro).
 const ICONE_LUA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+// Ícone do tema (sol) em SVG, usado no botão de alternar tema.
 const ICONE_SOL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 // Lê a escolha salva (ou, se não houver, a preferência do aparelho) e devolve 'claro' ou 'escuro'.
 function temaAtual() {
+  // Lê o tema salvo no navegador; se não houver, segue a preferência do sistema.
   try { const t = localStorage.getItem('af_tema'); if (t) return t; } catch (e) {}
   return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
 }
@@ -75,6 +78,7 @@ aplicarTema(temaAtual());
 // ===== MÁSCARAS DOS CAMPOS (CPF, CNPJ e telefone) =====
 // Formata os dígitos digitados conforme o molde (cada # é um dígito).
 function formatar(valor, molde) {
+  // Aplica um molde (ex.: ###.###.###-##) aos dígitos digitados.
   const d = valor.replace(/\D/g, ''); let r = '', i = 0;
   for (const c of molde) { if (i >= d.length) break; if (c === '#') r += d[i++]; else r += c; }
   return r;
@@ -83,6 +87,7 @@ function formatar(valor, molde) {
 function formatarTel(v) { const d = v.replace(/\D/g, '').slice(0, 11); return formatar(d, d.length > 10 ? '(##) #####-####' : '(##) ####-####'); }
 // Liga as máscaras nos campos que existirem na página.
 function ativarMascaras() {
+  // Regras de máscara por campo (CPF, CNPJ, telefone, CEP etc.), aplicadas enquanto a pessoa digita.
   const regras = { cpf: (v) => formatar(v.slice(0, 14), '###.###.###-##'), cnpj: (v) => formatar(v.slice(0, 18), '##.###.###/####-##'), tel: formatarTel, telc: formatarTel };
   Object.keys(regras).forEach((id) => {
     const el = document.getElementById(id); if (!el) return;
@@ -91,16 +96,21 @@ function ativarMascaras() {
   });
 }
 
+// Monta o topo do site: menu de computador, gaveta lateral e barra inferior do celular.
 function renderTopo() {
   // Usuário e prefixos dos links.
   const u = usuarioLogado(), b = base(), p = b + 'pages/';
   // Links do menu comuns a todos.
   let menu = `<a class="link" href="${b}index.html">Início</a><a class="link" href="${p}recursos.html">Recursos</a>`;
+  // Visitante e paciente veem 'Para clínicas'; só o visitante vê também 'Para pacientes' (páginas de apresentação do produto).
+  if (!u || u.perfil !== 'admin_clinica') menu += `<a class="link" href="${p}para-clinicas.html">Para clínicas</a>`;
+  if (!u) menu += `<a class="link" href="${p}para-pacientes.html">Para pacientes</a>`;
   // Botões da direita para quem não está logado (Entrar e Criar conta).
   let acoes = `<a class="link" href="${p}acesso.html?acao=entrar">Entrar</a><a class="btn peq pilula" href="${p}acesso.html?acao=criar">Criar conta</a>`;
   // Paciente: acrescenta Agendar e Meus agendamentos, e troca os botões pelo Sair.
   // Quem está logado também vê o atalho 'Alterar senha'.
   const alterar = u ? `<a class="link" href="${p}alterar-senha.html">Alterar senha</a>` : '';
+  // Links do menu mudam conforme o perfil de quem está logado (paciente ou clínica).
   if (u && u.perfil === 'paciente') { menu += `<a class="link" href="${p}agendar.html">Agendar</a><a class="link" href="${p}meus-agendamentos.html">Meus agendamentos</a>`; acoes = '<button class="btn sec peq pilula" id="sair">Sair</button>'; }
   // Administrador: acrescenta o Painel da clínica e o botão Sair.
   if (u && u.perfil === 'admin_clinica') { menu += `<a class="link" href="${p}painel.html">Painel da clínica</a>`; acoes = '<button class="btn sec peq pilula" id="sair">Sair</button>'; }
@@ -109,6 +119,7 @@ function renderTopo() {
   // ===== VERSÃO CELULAR: botão de menu, menu lateral (gaveta) e barra de atalhos embaixo =====
   // Desenhos pequenos (SVG) usados na gaveta e na barra de baixo.
   const ic = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  // Conjunto de ícones SVG usados no menu e na barra inferior.
   const I = {
     casa: ic('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'), recursos: ic('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
     entrar: ic('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>'), criar: ic('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>'),
@@ -120,33 +131,41 @@ function renderTopo() {
   const linksGaveta = menu.replace(/class="link"/g, 'class="gaveta-link"');
   // Botões da gaveta: Entrar e Criar conta (visitante) ou Sair (logado).
   const acoesGaveta = u ? '<button type="button" class="btn sec pilula" data-sair>Sair</button>'
+    // Botões de entrar e criar conta quando não há ninguém logado.
     : `<a class="btn pilula" href="${p}acesso.html?acao=criar">Criar conta</a><a class="btn sec pilula" href="${p}acesso.html?acao=entrar">Entrar</a>`;
   // Atalhos da barra de baixo (os destinos principais de cada tipo de pessoa).
   const item = (href, icone, texto) => `<a class="baixo-item" href="${href}">${icone}<span>${texto}</span></a>`;
+  // Monta os atalhos da barra inferior conforme o perfil.
   let baixo = item(b + 'index.html', I.casa, 'Início');
   if (!u) baixo += item(p + 'recursos.html', I.recursos, 'Recursos') + item(p + 'acesso.html?acao=entrar', I.entrar, 'Entrar') + item(p + 'acesso.html?acao=criar', I.criar, 'Criar conta');
   else if (u.perfil === 'paciente') baixo += item(p + 'agendar.html', I.agendar, 'Agendar') + item(p + 'meus-agendamentos.html', I.meus, 'Meus') + item(p + 'alterar-senha.html', I.senha, 'Senha');
   else baixo += item(p + 'painel.html', I.painel, 'Painel') + item(p + 'alterar-senha.html', I.senha, 'Senha');
   // Escreve a barra no elemento #topo (PC) e, junto, o botão de menu, a gaveta, o fundo escuro e a barra de baixo (celular).
-  $('#topo').innerHTML = `<nav aria-label="Principal"><a class="marca" href="${b}index.html">${LOGO_SVG}${NOME_PRODUTO}</a><div class="menu">${menu}</div><div class="acoes"><button type="button" class="tema" id="tema"></button>${acoes}</div><button type="button" class="btn-menu" id="btnMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta">${I.menu}</button></nav>`
+  $('#topo').innerHTML = `<nav aria-label="Principal"><a class="marca" href="${b}index.html">${LOGO_SVG}${NOME_PRODUTO}</a><div class="menu">${menu}</div>${u && u.perfil === 'paciente' ? '<div class="sino-box" id="sinoBox"></div>' : ''}<div class="acoes"><button type="button" class="tema" id="tema"></button>${acoes}</div><button type="button" class="btn-menu" id="btnMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta">${I.menu}</button></nav>`
+    // Junta tudo no #topo: cabeçalho, véu escuro, gaveta lateral e barra inferior.
     + `<div class="veu" id="veu"></div><aside class="gaveta" id="gaveta" aria-label="Menu lateral"><div class="gaveta-topo"><a class="marca" href="${b}index.html">${LOGO_SVG}${NOME_PRODUTO}</a><button type="button" class="gaveta-fechar" id="gavetaFechar" aria-label="Fechar menu">${I.fechar}</button></div><div class="gaveta-links" role="navigation" aria-label="Menu">${linksGaveta}</div><div class="gaveta-acoes">${acoesGaveta}</div><button type="button" class="gaveta-tema" id="temaG"></button></aside>`
     + `<div class="barra-baixo" role="navigation" aria-label="Atalhos">${baixo}</div>`;
   // Botões de tema (o do topo, no PC, e o da gaveta, no celular): mostram lua ou sol e alternam ao clicar, salvando a escolha.
   const bt = $('#tema'), bg = $('#temaG');
+  // Tema escuro/claro: troca o ícone, grava a escolha e aplica no atributo data-tema.
   const pintar = () => { const e = temaAtual() === 'escuro'; bt.innerHTML = e ? ICONE_SOL : ICONE_LUA; bt.title = e ? 'Usar tema claro' : 'Usar tema escuro'; bt.setAttribute('aria-label', bt.title); bg.innerHTML = (e ? ICONE_SOL : ICONE_LUA) + `<span>${e ? 'Usar tema claro' : 'Usar tema escuro'}</span>`; };
   const alternar = () => { const n = temaAtual() === 'escuro' ? 'claro' : 'escuro'; try { localStorage.setItem('af_tema', n); } catch (e) {} aplicarTema(n); pintar(); };
   bt.onclick = alternar; bg.onclick = alternar;
   pintar();
   // Gaveta: abre pelo botão de menu; fecha no X, no fundo escuro, na tecla Esc, ao tocar num link ou ao voltar para tela grande.
   const gav = $('#gaveta'), veu = $('#veu'), bm = $('#btnMenu');
+  // Abre e fecha a gaveta lateral (menu do celular).
   const abrirGaveta = () => { gav.classList.add('aberta'); veu.classList.add('aberta'); bm.setAttribute('aria-expanded', 'true'); document.body.classList.add('sem-rolagem'); $('#gavetaFechar').focus(); };
   const fecharGaveta = () => { if (!gav.classList.contains('aberta')) return; gav.classList.remove('aberta'); veu.classList.remove('aberta'); bm.setAttribute('aria-expanded', 'false'); document.body.classList.remove('sem-rolagem'); bm.focus(); };
+  // Liga os cliques: botão do menu, véu escuro e botão de fechar.
   bm.onclick = abrirGaveta; veu.onclick = fecharGaveta; $('#gavetaFechar').onclick = fecharGaveta;
   gav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { gav.classList.remove('aberta'); veu.classList.remove('aberta'); document.body.classList.remove('sem-rolagem'); }));
+  // Esc e o aumento da tela também fecham a gaveta.
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharGaveta(); });
   window.addEventListener('resize', () => { if (window.innerWidth > 700) fecharGaveta(); });
   // Faixa de aviso: aparece quando a pessoa entrou com uma senha de exemplo (conhecida por todos).
   const antigo = document.getElementById('avisoSenha'); if (antigo) antigo.remove();
+  // Se a conta usa senha de exemplo, mostra uma faixa pedindo a troca de senha.
   if (u && u.trocar_senha && location.pathname.indexOf('alterar-senha') < 0) {
     const faixa = document.createElement('div'); faixa.id = 'avisoSenha'; faixa.className = 'faixa-aviso'; faixa.setAttribute('role', 'alert');
     faixa.innerHTML = `Você está usando uma senha de exemplo, que é pública. <a href="${p}alterar-senha.html">Troque agora</a>.`;
@@ -166,7 +185,7 @@ function renderRodape() {
   // Aplica o estilo do rodapé.
   el.className = 'rodape';
   // Conteúdo do rodapé.
-  el.innerHTML = `<div>${NOME_PRODUTO} · Projeto Integrador</div><nav class="pilulas" aria-label="Rodapé"><a href="${b}index.html">Início</a><a href="${p}recursos.html">Recursos</a><a href="${p}privacidade.html">Privacidade</a></nav>`;
+  el.innerHTML = `<div>${NOME_PRODUTO} · Projeto Integrador</div><nav class="pilulas" aria-label="Rodapé"><a href="${b}index.html">Início</a><a href="${p}recursos.html">Recursos</a><a href="${p}para-clinicas.html">Para clínicas</a><a href="${p}para-pacientes.html">Para pacientes</a><a href="${p}privacidade.html">Privacidade</a></nav>`;
   // Insere o rodapé no fim da página.
   document.body.insertBefore(el, $('#aviso'));
 }
@@ -181,6 +200,7 @@ function pgAcesso() {
   const criar = new URLSearchParams(location.search).get('acao') === 'criar';
   // Ajusta os textos conforme a ação.
   $('#tituloAcesso').textContent = criar ? 'Criar conta: quem é você?' : 'Entrar: quem é você?';
+  // Texto da tela de acesso muda entre "criar conta" e "entrar".
   $('#subAcesso').textContent = criar ? 'Escolha o tipo de conta que você quer criar.' : 'Escolha o tipo de conta que você já tem.';
   // Aponta cada cartão para a tela certa: criar conta (cadastro) ou entrar (login).
   $('#cartaoPaciente').href = criar ? 'cadastro.html' : 'login.html';
@@ -191,6 +211,7 @@ function pgAcesso() {
 }
 // TELA 'ESQUECI MINHA SENHA': pede o link de redefinição por e-mail (a resposta é sempre a mesma, por segurança).
 function pgEsqueci() {
+  // Esqueci a senha: envia o e-mail para a API e mostra sempre a mesma mensagem (não revela se o e-mail existe).
   $('#form').onsubmit = seguro(async (ev) => {
     ev.preventDefault(); $('#erro').textContent = ''; $('#ok').textContent = '';
     const email = $('#email').value.trim();
@@ -205,7 +226,9 @@ function pgEsqueci() {
 function pgRedefinir() {
   // Código do link.
   const token = new URLSearchParams(location.search).get('token') || '';
+  // Redefinir senha: confere se o token do link tem o formato correto (64 caracteres hexadecimais).
   if (!/^[a-f0-9]{64}$/.test(token)) { $('#form').innerHTML = '<p class="erro">Link inválido. Peça um novo em <a href="esqueci-senha.html">Esqueci minha senha</a>.</p>'; return; }
+  // Valida a senha nova (mínimo 8 e confirmação igual) e envia para a API.
   $('#form').onsubmit = seguro(async (ev) => {
     ev.preventDefault(); $('#erro').textContent = '';
     const senha = $('#senha').value;
@@ -221,6 +244,7 @@ function pgRedefinir() {
 function pgAlterarSenha() {
   // Precisa estar logado (paciente ou clínica).
   if (!exigirLogin()) return;
+  // Alterar senha: valida a nova senha e envia com a senha atual.
   $('#form').onsubmit = seguro(async (ev) => {
     ev.preventDefault(); $('#erro').textContent = '';
     const nova = $('#senha').value;
@@ -236,6 +260,7 @@ function pgAlterarSenha() {
     } catch (e) { $('#erro').textContent = e.message; }
   });
 }
+// Login: ajusta textos conforme o tipo de acesso (paciente ou clínica).
 function pgLogin() {
   // Parâmetros da URL (?tipo=clinica abre já na aba da clínica; ?novo=1 vem depois de criar a conta).
   const q = new URLSearchParams(location.search);
@@ -298,7 +323,7 @@ function pgCadastro() {
     // Tenta criar a conta.
     try {
       // Envia os dados ao servidor.
-      await api.post('/auth/cadastro', { nome: $('#nome').value.trim(), cpf: $('#cpf').value.trim(), telefone: $('#tel').value.trim(), email: $('#email').value.trim(), senha: $('#senha').value, aceite_lgpd: true });
+      await api.post('/auth/cadastro', { nome: $('#nome').value.trim(), telefone: $('#tel').value.trim(), email: $('#email').value.trim(), senha: $('#senha').value, aceite_lgpd: true });
       // Vai para o login com aviso de conta criada.
       location.href = 'login.html?novo=1';
     // Mostra a mensagem de erro.
@@ -322,6 +347,7 @@ function pgCadastroClinica() {
     try {
       // Envia os dados ao servidor (o CNPJ e os demais campos são validados lá também).
       await api.post('/auth/cadastro-clinica', { clinica: $('#clinica').value.trim(), cnpj: $('#cnpj').value.trim(), telefone: $('#telc').value.trim(), endereco: $('#endereco').value.trim(),
+        // Dados do cadastro do paciente enviados à API.
         nome: $('#nome').value.trim(), email: $('#email').value.trim(), senha: $('#senha').value, aceite_lgpd: true });
       // Vai para o login da clínica com aviso de sucesso.
       location.href = 'login.html?tipo=clinica&novo=1';
@@ -359,11 +385,13 @@ async function pgAgendar() {
   }
   // Clínica inicial: a da consulta (reagendando), a da URL, a última escolhida ou a primeira da lista.
   let clinicaId = alvo ? +alvo.clinica_id : (+q.get('clinica') || +sessionStorage.getItem('af_clinica') || 0);
+  // Escolhe a clínica: a da URL, a anterior ou a primeira da lista.
   if (!alvo && !clinicas.some((c) => c.id === clinicaId)) clinicaId = clinicas.length ? clinicas[0].id : 0;
   // Nenhuma clínica com horários: avisa e para.
   if (!clinicaId) { document.querySelector('main .card').innerHTML = '<p class="msg">Ainda não há clínicas com horários disponíveis. Volte mais tarde.</p>'; return; }
   // Seletor de clínica: só aparece se houver mais de uma e não for reagendamento (a consulta continua na mesma clínica).
   const listaClin = clinicas.some((c) => c.id === clinicaId) ? clinicas : clinicas.concat([{ id: clinicaId, nome: alvo.clinica }]);
+  // Preenche o seletor de clínica; some quando há apenas uma.
   $('#clin').innerHTML = listaClin.map((c) => `<option value="${c.id}" ${c.id === clinicaId ? 'selected' : ''}>${esc(c.nome)}${c.endereco ? ' · ' + esc(c.endereco) : ''}</option>`).join('');
   $('#boxClinica').hidden = listaClin.length < 2 || !!alvo;
   // Pedaço de endereço que diz ao servidor de qual clínica são os dados.
@@ -374,6 +402,7 @@ async function pgAgendar() {
   let profIni = alvo ? alvo.profissional_id : (+q.get('prof') || null);
   // Busca os tipos de consulta da clínica escolhida e desenha os botões de escolha.
   async function carregarTipos() {
+    // Carrega os tipos de consulta da clínica e marca o primeiro (ou o escolhido).
     const tipos = await api.get(`/tipos-consulta?${cq()}`);
     const marcado = tipos.some((t) => t.id === tipoIni) ? tipoIni : (tipos.length ? tipos[0].id : 0);
     tipoIni = 0;
@@ -392,6 +421,7 @@ async function pgAgendar() {
   // Busca e mostra os horários livres.
   // Número da última busca de horários (para ignorar respostas antigas que chegam atrasadas).
   let buscaAtual = 0;
+  // Busca e mostra os horários livres do profissional na data escolhida.
   async function carregarHorarios() {
     // Limpa a escolha anterior e desabilita o botão.
     hora = null; $('#confirmar').disabled = true; $('#espera').innerHTML = '';
@@ -405,6 +435,7 @@ async function pgAgendar() {
     box.innerHTML = '<p class="msg">Buscando horários…</p>';
     // Pede ao servidor os horários livres. Se falhar, mostra o motivo no lugar de 'Buscando horários…' (antes a tela ficava presa).
     let hs;
+    // Evita resposta antiga sobrepor a nova: só desenha se for a busca mais recente.
     try { hs = await api.get(`/horarios?${cq()}&profissional_id=${prof}&tipo_consulta_id=${tipo()}&data=${data}`); }
     catch (e) { if (minha === buscaAtual) box.innerHTML = `<p class="msg" role="alert">Não foi possível carregar os horários: ${esc(e.message)}</p>`; return; }
     // Chegou uma busca mais nova enquanto esta rodava: descarta esta resposta.
@@ -420,7 +451,7 @@ async function pgAgendar() {
     // Pede ao servidor a lista.
     const ps = tipo() ? await api.get(`/profissionais?${cq()}&tipo_consulta_id=${tipo()}&especialidade_id=${$('#esp').value}`) : [];
     // Preenche o seletor (ou avisa que não há profissional).
-    $('#prof').innerHTML = ps.length ? ps.map((p) => `<option value="${p.id}">${esc(p.nome)} · ${esc(p.especialidade)}</option>`).join('') : '<option value="">Nenhum profissional disponível</option>';
+    $('#prof').innerHTML = ps.length ? ps.map((p) => `<option value="${p.id}">${esc(p.nome)} · ${esc(p.especialidade)}${p.unidade ? ' · ' + esc(p.unidade) : ''}</option>`).join('') : '<option value="">Nenhum profissional disponível</option>';
     // Seleciona o profissional inicial, uma única vez.
     if (profIni) { $('#prof').value = String(profIni); profIni = null; }
     // Em seguida, carrega os horários.
@@ -468,17 +499,182 @@ async function pgAgendar() {
   });
   // Carrega os tipos e os profissionais ao abrir a tela.
   await carregarTipos();
+  // Carrega os profissionais ao abrir a página.
   await carregarProfs();
 }
 /* ---------- Meus agendamentos ---------- */
 // TELA 'MEUS AGENDAMENTOS'.
+// ============ CALENDÁRIO MENSAL (usado no painel da clínica, em Meus agendamentos e na página inicial) ============
+// Nomes completos dos meses para o título do calendário.
+const MES_LONGO = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+// Desenha um calendário de mês dentro de 'host'. cfg.buscar(ano, mes) devolve as consultas do mês; cfg.rotulo(item) é o texto de cada marca;
+// cfg.aoEscolher(data) é chamado ao clicar num dia; cfg.detalhe(data, itens) (opcional) devolve o HTML mostrado abaixo do calendário.
+function montarCalendario(host, cfg) {
+  // Estado do calendário: mês mostrado, dia escolhido e consultas carregadas.
+  const hj = hoje();
+  const est = { ano: +hj.slice(0, 4), mes: +hj.slice(5, 7) - 1, sel: cfg.selecionado || null, itens: [] };
+  // Número de consultas e marcas visíveis por dia.
+  const MAX = 2;
+  // Busca as consultas do mês atual do calendário e desenha.
+  async function carregar() {
+    // Pede os dados (se falhar, mostra o calendário vazio e o aviso).
+    try { est.itens = await cfg.buscar(est.ano, est.mes + 1); } catch (e) { est.itens = []; aviso(e.message); }
+    desenhar();
+  }
+  // Agrupa as consultas por dia (chave AAAA-MM-DD).
+  const porDia = () => { const m = {}; est.itens.forEach((a) => (m[a.inicio.slice(0, 10)] = m[a.inicio.slice(0, 10)] || []).push(a)); return m; };
+  // Monta o HTML do mês.
+  function desenhar() {
+    // Primeiro dia do mês, quantos dias ele tem e em que dia da semana começa.
+    const ini = new Date(est.ano, est.mes, 1), total = new Date(est.ano, est.mes + 1, 0).getDate(), vazios = ini.getDay();
+    // Consultas por dia.
+    const m = porDia();
+    // Células em branco antes do dia 1.
+    let cel = '<span class="cal-vazio"></span>'.repeat(vazios);
+    // Uma célula por dia do mês.
+    for (let d = 1; d <= total; d++) {
+      // Data completa e consultas do dia (as canceladas aparecem riscadas).
+      const data = `${est.ano}-${String(est.mes + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, lista = m[data] || [];
+      // Marcas coloridas (até MAX) e o contador de quantas ficaram de fora.
+      const marcas = lista.slice(0, MAX).map((a) => `<i class="cal-it ${a.status}">${esc(cfg.rotulo(a))}</i>`).join('');
+      const mais = lista.length > MAX ? `<i class="cal-mais">+${lista.length - MAX}</i>` : '';
+      // Botão do dia (destaca hoje e o dia escolhido; o contador aparece só no celular).
+      cel += `<button type="button" class="cal-dia${data === hj ? ' hoje' : ''}${data === est.sel ? ' sel' : ''}${lista.length ? ' tem' : ''}" data-dia="${data}" aria-label="${d} de ${MES_LONGO[est.mes]}${lista.length ? ', ' + lista.length + ' consulta(s)' : ''}"><b>${d}</b>${marcas}${mais}${lista.length ? `<em class="cal-n">${lista.length}</em>` : ''}</button>`;
+    }
+    // Cabeçalho com mês, setas e botão Hoje; depois os dias da semana e a grade.
+    host.innerHTML = `<div class="cal"><div class="cal-topo"><button type="button" class="btn sec peq" data-mv="-1" aria-label="Mês anterior">‹</button><h3 aria-live="polite">${MES_LONGO[est.mes]} de ${est.ano}</h3><button type="button" class="btn sec peq" data-mv="1" aria-label="Próximo mês">›</button><button type="button" class="btn sec peq" data-mv="0">Hoje</button></div>`
+      + `<div class="cal-sem">${DIAS.map((x) => `<span>${x.slice(0, 3)}</span>`).join('')}</div><div class="cal-grade">${cel}</div>`
+      + `<p class="cal-leg"><i class="cal-it agendado">Agendada</i><i class="cal-it concluido">Concluída</i><i class="cal-it faltou">Faltou</i><i class="cal-it cancelado">Cancelada</i></p>`
+      + `<div class="cal-det" aria-live="polite">${est.sel && cfg.detalhe ? cfg.detalhe(est.sel, m[est.sel] || []) : ''}</div></div>`;
+  }
+  // Cliques: trocar de mês, voltar para hoje ou escolher um dia.
+  host.onclick = (ev) => {
+    const mv = ev.target.closest('[data-mv]'), dia = ev.target.closest('[data-dia]');
+    if (mv) {
+      // Seta: anda um mês; 'Hoje' volta ao mês atual.
+      const n = +mv.dataset.mv;
+      if (n === 0) { est.ano = +hj.slice(0, 4); est.mes = +hj.slice(5, 7) - 1; } else { est.mes += n; if (est.mes < 0) { est.mes = 11; est.ano--; } if (est.mes > 11) { est.mes = 0; est.ano++; } }
+      carregar();
+    } else if (dia) {
+      // Dia: guarda a escolha, redesenha e avisa quem usa o calendário.
+      est.sel = dia.dataset.dia; desenhar(); if (cfg.aoEscolher) cfg.aoEscolher(est.sel);
+    }
+  };
+  // Primeira carga; devolve a função para recarregar (opcionalmente já escolhendo um dia).
+  carregar();
+  return { recarregar: (sel) => { if (sel) { est.sel = sel; est.ano = +sel.slice(0, 4); est.mes = +sel.slice(5, 7) - 1; } return carregar(); } };
+}
+
+// ============ SINO DE AVISOS DO PACIENTE ============
+// Transforma as consultas e a lista de espera em avisos (sem precisar de nada novo no servidor).
+function gerarAvisos(as, es) {
+  // Agora, em milissegundos.
+  const agora = Date.now(), lista = [];
+  // Consultas agendadas que acontecem nos próximos 7 dias.
+  as.filter((a) => a.status === 'agendado').forEach((a) => {
+    // Início da consulta como data local (o texto não tem fuso).
+    const ini = new Date(a.inicio.replace('T', ' ').replace(/-/g, '/')).getTime(), horas = (ini - agora) / 36e5;
+    // Só consultas futuras em até 7 dias.
+    if (horas <= 0 || horas > 168) return;
+    // Hora e dia em palavras.
+    const hora = a.inicio.slice(11, 16), dias = Math.floor((new Date(a.inicio.slice(0, 10) + 'T00:00:00') - new Date(hoje() + 'T00:00:00')) / 864e5);
+    const quando = dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${dias} dias`;
+    // Texto com a situação da confirmação.
+    lista.push({ id: `c-${a.id}-${dias}`, urgente: horas <= 48, titulo: `Consulta ${quando}, às ${hora}`, texto: `${a.profissional} · ${a.clinica || ''}${a.confirmado ? ' · presença confirmada' : ' · ainda não confirmada'}`, quando: ini });
+  });
+  // Vagas liberadas na lista de espera.
+  es.filter((e) => e.status === 'vaga').forEach((e) => lista.push({ id: `v-${e.id}`, urgente: true, titulo: 'Vaga liberada!', texto: `${e.profissional || 'Profissional'} · ${fmtDia(e.data)}. Agende antes que outra pessoa pegue.`, quando: agora, link: 'agendar.html' }));
+  // Mais urgentes e mais próximas primeiro.
+  return lista.sort((x, y) => x.quando - y.quando);
+}
+// Desenha o sino na barra do topo (só para paciente) e liga o painel de avisos.
+async function montarSino() {
+  // Só para paciente logado e se o espaço do sino existe.
+  const u = usuarioLogado(), box = $('#sinoBox'); if (!u || u.perfil !== 'paciente' || !box) return;
+  // Busca as consultas e a espera; se falhar, simplesmente não mostra o sino.
+  let avisos = [];
+  try { const [as, es] = await Promise.all([api.get('/agendamentos/meus'), api.get('/lista-espera')]); avisos = gerarAvisos(as, es); } catch (e) { return; }
+  // Guarda no navegador quais avisos já foram vistos e quais já viraram notificação do sistema.
+  const chave = (n) => `af_${n}_${u.id}`;
+  const ler = (n) => { try { return JSON.parse(localStorage.getItem(chave(n)) || '[]'); } catch (e) { return []; } };
+  const gravar = (n, v) => { try { localStorage.setItem(chave(n), JSON.stringify(v.slice(-200))); } catch (e) {} };
+  // Calcula quantos avisos ainda não foram vistos.
+  const naoVistos = () => avisos.filter((a) => !ler('vistos').includes(a.id)).length;
+  // Link base das páginas (funciona na página inicial e dentro de /pages).
+  const p = base() + 'pages/';
+  // Permissão de notificação do navegador (pode não existir em alguns aparelhos).
+  const temNav = 'Notification' in window;
+  // Desenha o botão e o painel.
+  function desenhar() {
+    const n = naoVistos();
+    box.innerHTML = `<button type="button" class="sino" id="sinoBtn" aria-label="Avisos${n ? ': ' + n + ' novo(s)' : ''}" aria-expanded="false" aria-controls="sinoPainel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${n ? `<span class="sino-n">${n}</span>` : ''}</button>`
+      + `<div class="sino-painel" id="sinoPainel" hidden><h3>Avisos</h3>${avisos.length ? avisos.map((a) => `<a class="sino-item${a.urgente ? ' urg' : ''}" href="${p}${a.link || 'meus-agendamentos.html'}"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></a>`).join('') : '<p class="msg">Nenhum aviso por enquanto. Quando você tiver uma consulta nos próximos dias, ela aparece aqui.</p>'}`
+      + `${temNav && Notification.permission === 'default' ? '<button type="button" class="btn sec peq" id="sinoNav">Ativar avisos no navegador</button>' : ''}<small class="msg">Os avisos do navegador só aparecem com o site aberto.</small></div>`;
+    // Abre e fecha o painel; ao abrir, marca tudo como visto.
+    const btn = $('#sinoBtn'), pn = $('#sinoPainel');
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      const abrir = pn.hidden; pn.hidden = !abrir; btn.setAttribute('aria-expanded', String(abrir));
+      if (abrir) { gravar('vistos', avisos.map((a) => a.id)); const bn = btn.querySelector('.sino-n'); if (bn) bn.remove(); }
+    };
+    // Pede a permissão de notificação do navegador (só por clique, como exigem os navegadores).
+    const nb = $('#sinoNav'); if (nb) nb.onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} desenhar(); avisarNavegador(); };
+  }
+  // Mostra no sistema os avisos novos (uma única vez cada) quando a permissão foi dada.
+  function avisarNavegador() {
+    if (!temNav || Notification.permission !== 'granted') return;
+    const feitos = ler('notif');
+    avisos.filter((a) => a.urgente && !feitos.includes(a.id)).slice(0, 3).forEach((a) => { try { new Notification(a.titulo, { body: a.texto, icon: base() + 'img/favicon.png' }); } catch (e) {} feitos.push(a.id); });
+    gravar('notif', feitos);
+  }
+  // Fecha o painel ao clicar fora ou apertar Esc.
+  document.addEventListener('click', (ev) => { const pn = $('#sinoPainel'); if (pn && !pn.hidden && !ev.target.closest('#sinoBox')) { pn.hidden = true; $('#sinoBtn').setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', (ev) => { const pn = $('#sinoPainel'); if (ev.key === 'Escape' && pn && !pn.hidden) { pn.hidden = true; $('#sinoBtn').focus(); } });
+  desenhar(); avisarNavegador();
+}
+
+// ============ ANIMAÇÃO DE ENTRADA AO ROLAR A PÁGINA ============
+// Faz blocos aparecerem suavemente quando entram na tela (não faz nada se a pessoa pediu menos movimento).
+function ativarRevelar() {
+  // Respeita 'reduzir movimento' e navegadores sem IntersectionObserver.
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Observador: ao aparecer na tela, tira a classe que esconde e para de observar.
+  const ob = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('rev-ok'); ob.unobserve(e.target); } }), { threshold: 0.12 });
+  // Blocos que entram com animação; os que já estão visíveis no topo não são escondidos.
+  document.querySelectorAll('.linha-img, .pit-card, .pit-sec > *, .sim, .home-passo, .home-cal, .grade3 > .card').forEach((el, i) => {
+    if (el.getBoundingClientRect().top < innerHeight * 0.9) return;
+    el.classList.add('rev'); el.style.setProperty('--rev-atraso', ((i % 4) * 70) + 'ms'); ob.observe(el);
+  });
+}
+
+// ============ PÁGINA INICIAL ============
+// Calendário de demonstração da página inicial (consultas inventadas só para ilustrar) e lista de avisos de exemplo.
+function pgInicio() {
+  // Espaço do calendário de exemplo; se a página não o tiver, não faz nada.
+  const host = $('#homeCal'); if (!host) return;
+  // Gera consultas fictícias no mês mostrado: dias úteis em um padrão fixo (nada vem do servidor).
+  const nomes = ['Maria', 'João', 'Ana', 'Pedro', 'Carla'], st = ['agendado', 'agendado', 'concluido', 'agendado', 'faltou'];
+  const ex = (ano, mes) => { const l = [], t = new Date(ano, mes, 0).getDate(), h = hoje(); for (let d = 1; d <= t; d++) { const dt = new Date(ano, mes - 1, d), w = dt.getDay(); if (w === 0 || w === 6) continue; const n = (d * 7 + w) % 4; for (let k = 0; k < n; k++) { const data = `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const s = data < h ? (st[(d + k) % 5] === 'agendado' ? 'concluido' : st[(d + k) % 5]) : 'agendado'; l.push({ inicio: `${data}T${String(8 + k * 2).padStart(2, '0')}:00`, status: s, nome: nomes[(d + k) % 5] }); } } return l; };
+  // Monta o calendário de exemplo (clicar num dia mostra o resumo do dia).
+  montarCalendario(host, { buscar: async (a, m) => ex(a, m), rotulo: (a) => `${a.inicio.slice(11, 16)} ${a.nome}`, detalhe: (data, it) => `<p class="msg"><b>${fmtDia(data)}</b>: ${it.length ? it.length + ' consulta(s) de exemplo.' : 'nenhuma consulta de exemplo.'}</p>` });
+}
+
 async function pgMeus() {
   // Só paciente logado.
   if (!exigirLogin('paciente')) return;
+  // Consultas já carregadas (o calendário usa esta lista) e o calendário.
+  let todas = [], cal = null;
   // Busca e desenha as consultas e a lista de espera.
   async function listar() {
     // Busca as duas listas ao mesmo tempo.
     const [as, es] = await Promise.all([api.get('/agendamentos/meus'), api.get('/lista-espera')]);
+    // Guarda a lista e (re)desenha o calendário com ela.
+    todas = as;
+    if (!cal) cal = montarCalendario($('#calBox'), { buscar: async (a, m) => todas.filter((x) => x.inicio.startsWith(`${a}-${String(m).padStart(2, '0')}`)),
+      rotulo: (a) => `${a.inicio.slice(11, 16)} ${a.profissional}`,
+      // Resumo do dia escolhido, logo abaixo do calendário.
+      detalhe: (data, it) => `<p><b>${fmtDia(data)}</b></p>` + (it.length ? it.map((a) => `<p>${badge(a.status)} ${esc(a.inicio.slice(11, 16))} · ${esc(a.profissional)} · ${esc(a.tipo)}</p>`).join('') : '<p class="msg">Nenhuma consulta neste dia.</p>') });
+    else cal.recarregar();
     // Desenha um cartão por consulta (com Reagendar e Cancelar quando agendada).
     $('#lista').innerHTML = as.length ? as.map((a) => `<article class="card"><p>${badge(a.status)} ${a.confirmado && a.status === 'agendado' ? '<span class="badge ok">Confirmada</span>' : ''}</p><h3>${esc(fmtData(a.inicio))}</h3><p>${esc(a.tipo)} · ${esc(a.profissional)}<br><span class="msg">${esc(a.convenio)}</span></p>${a.status === 'agendado' ? `<a class="btn sec peq" href="agendar.html?reagendar=${a.id}">Reagendar</a> <button class="btn perigo peq" data-id="${a.id}">Cancelar consulta</button>` : ''}</article>`).join('')
       : '<p class="msg">Você ainda não tem consultas. <a href="agendar.html">Agendar agora</a></p>';
@@ -503,6 +699,130 @@ async function pgMeus() {
   await listar();
 }
 /* ---------- Painel da clínica ---------- */
+// ============ GRÁFICOS DA ABA INDICADORES (SVG desenhado à mão, sem bibliotecas) ============
+// Nomes curtos dos meses e dos dias da semana.
+const MES_CURTO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+// Texto de uma porcentagem (ou '—' quando não há dados).
+const fmtPct = (x) => (x === null || x === undefined ? '—' : x.toFixed(1).replace('.', ',') + '%');
+// 'AAAA-MM' vira 'mmm/AA' (ex.: 2026-12 vira dez/26).
+const rotuloMes = (m) => MES_CURTO[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4);
+// Medidas comuns dos gráficos: largura, altura e margens (viewBox; o SVG se ajusta à tela).
+const GW = 480, GH = 240, GE = 40, GD = 12, GT = 16, GB = 34;
+// Arredonda o topo da escala para um número "redondo" (ex.: 17 vira 20) e define o passo das linhas de grade.
+function escala(maximo) { const topo = Math.max(4, Math.ceil(maximo / 4) * 4); return topo; }
+// Desenha as linhas de grade e os números do eixo vertical (0 até o topo).
+function grade(topo, sufixo) {
+  // Quatro divisões iguais.
+  let h = '';
+  for (let i = 0; i <= 4; i++) {
+    // Altura da linha e valor escrito.
+    const y = GH - GB - (i * (GH - GB - GT)) / 4, v = (topo * i) / 4;
+    h += `<line class="g-grade" x1="${GE}" x2="${GW - GD}" y1="${y}" y2="${y}"/><text x="${GE - 6}" y="${y + 4}" text-anchor="end">${Number.isInteger(v) ? v : v.toFixed(1)}${sufixo || ''}</text>`;
+  }
+  // Devolve o trecho de SVG.
+  return h;
+}
+// Gráfico de barras. series = [{nome, classe, valores}]; várias séries ficam lado a lado em cada rótulo.
+function graficoBarras(rotulos, series, descricao, sufixo) {
+  // Maior valor define a escala.
+  const topo = escala(Math.max(0, ...series.flatMap((s) => s.valores)));
+  // Largura de cada grupo e de cada barra.
+  const grupo = (GW - GE - GD) / rotulos.length, barra = Math.min(34, (grupo * 0.74) / series.length);
+  // Com muitos meses (24 ou 60), mostra só alguns rótulos para o eixo não ficar apertado.
+  const passo = Math.ceil(rotulos.length / 12);
+  // Altura útil do gráfico.
+  const util = GH - GB - GT;
+  // Desenha as barras de cada rótulo, com dica (title) ao passar o mouse.
+  let b = '';
+  rotulos.forEach((r, i) => {
+    // Início do grupo, centralizado.
+    const x0 = GE + i * grupo + (grupo - barra * series.length) / 2;
+    series.forEach((se, j) => {
+      // Altura proporcional ao valor.
+      const v = se.valores[i], h = (v / topo) * util, x = x0 + j * barra, y = GH - GB - h;
+      b += `<rect class="${se.classe}" x="${x}" y="${y}" width="${barra - 2}" height="${h}" rx="3"><title>${esc(r)} · ${esc(se.nome)}: ${v}${sufixo || ''}</title></rect>`;
+      // Valor escrito acima da barra (só quando cabe).
+      if (v > 0 && series.length <= 2 && rotulos.length <= 12) b += `<text class="g-valor" x="${x + (barra - 2) / 2}" y="${y - 4}" text-anchor="middle">${v}</text>`;
+    });
+    // Rótulo do eixo horizontal (só de tantos em tantos, quando há muitos).
+    if (i % passo === 0) b += `<text x="${GE + i * grupo + grupo / 2}" y="${GH - 12}" text-anchor="middle">${esc(r)}</text>`;
+  });
+  // Junta grade e barras em um SVG acessível.
+  return `<svg class="grafico" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(descricao)}">${grade(topo, sufixo)}${b}</svg>`;
+}
+// Gráfico de linha (valores em %; null = sem dados naquele mês, a linha quebra).
+function graficoLinha(rotulos, valores, descricao) {
+  // Escala até o maior valor (mínimo 10%).
+  const topo = escala(Math.max(10, ...valores.map((v) => v || 0)));
+  // Posição de cada ponto.
+  const grupo = (GW - GE - GD) / rotulos.length, util = GH - GB - GT;
+  const pts = valores.map((v, i) => (v === null ? null : [GE + i * grupo + grupo / 2, GH - GB - (v / topo) * util]));
+  // Monta os trechos contínuos da linha (quebra onde não há dados).
+  let d = '', ant = false;
+  pts.forEach((p) => { if (!p) { ant = false; return; } d += (ant ? ' L' : ' M') + p[0] + ' ' + p[1]; ant = true; });
+  // Pontos, valores e rótulos.
+  let b = `<path class="g-linha" d="${d.trim()}"/>`;
+  // Com muitos meses, mostra só alguns rótulos e valores.
+  const passo = Math.ceil(rotulos.length / 12), poucos = rotulos.length <= 12;
+  pts.forEach((p, i) => {
+    // Rótulo do mês.
+    if (i % passo === 0) b += `<text x="${GE + i * grupo + grupo / 2}" y="${GH - 12}" text-anchor="middle">${esc(rotulos[i])}</text>`;
+    // Ponto e valor, se houver dados.
+    if (p) b += `<circle class="g-ponto" cx="${p[0]}" cy="${p[1]}" r="${poucos ? 4.5 : 2.5}"><title>${esc(rotulos[i])}: ${fmtPct(valores[i])}</title></circle>${poucos ? `<text class="g-valor" x="${p[0]}" y="${p[1] - 10}" text-anchor="middle">${valores[i].toFixed(0)}%</text>` : ''}`;
+  });
+  // SVG final.
+  return `<svg class="grafico" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(descricao)}">${grade(topo, '%')}${b}</svg>`;
+}
+
+// Baixa uma planilha CSV (separador ';' e acentos corretos para abrir direto no Excel brasileiro).
+function baixarCSV(nome, linhas) {
+  // Protege contra "injeção de fórmula" no Excel: texto que começa com = + - @ ganha um apóstrofo na frente.
+  const celula = (v) => { let t = v === null || v === undefined ? '' : String(v); if (/^[=+@-]/.test(t) && isNaN(Number(t))) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  // Números decimais usam vírgula, como o Excel brasileiro espera.
+  const texto = linhas.map((l) => l.map((v) => (typeof v === 'number' && !Number.isInteger(v) ? celula(String(v).replace('.', ',')) : celula(v))).join(';')).join('\r\n');
+  // O BOM (﻿) faz o Excel reconhecer os acentos.
+  const url = URL.createObjectURL(new Blob(['﻿' + texto], { type: 'text/csv;charset=utf-8' }));
+  // Cria um link temporário e clica nele para baixar.
+  const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+// Remove acentos e deixa em minúsculas, para comparar nomes (ex.: "Clínica geral" = "clinica geral").
+const normaliza = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+// Lê um texto CSV (separador ; ou ,) e devolve uma lista de linhas, cada uma com a lista de colunas. Aceita aspas.
+function lerCSV(texto) {
+  // Descobre o separador pela primeira linha.
+  const prim = texto.split(/\r?\n/)[0] || ''; const sep = (prim.match(/;/g) || []).length >= (prim.match(/,/g) || []).length ? ';' : ',';
+  const linhas = []; let lin = [], cel = '', asp = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (asp) { if (c === '"' && texto[i + 1] === '"') { cel += '"'; i++; } else if (c === '"') asp = false; else cel += c; }
+    else if (c === '"') asp = true;
+    else if (c === sep) { lin.push(cel); cel = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && texto[i + 1] === '\n') i++; lin.push(cel); cel = ''; if (lin.some((x) => x.trim())) linhas.push(lin); lin = []; }
+    else cel += c;
+  }
+  lin.push(cel); if (lin.some((x) => x.trim())) linhas.push(lin);
+  return linhas.map((l) => l.map((x) => x.trim()));
+}
+// Importa profissionais de uma planilha: cada linha vira um cadastro (nome; especialidade; registro; unidade).
+async function importarProfissionais(texto, ctx) {
+  // Ignora a linha de títulos, se houver (primeira coluna "nome").
+  let linhas = lerCSV(texto); if (linhas.length && normaliza(linhas[0][0]) === 'nome') linhas = linhas.slice(1);
+  let ok = 0; const erros = [];
+  const tipoIds = ctx.tipos.map((t) => t.id);
+  // Uma linha por vez (o servidor confere o limite do plano a cada profissional).
+  for (const [n, l] of linhas.entries()) {
+    const nome = l[0] || '', esp = ctx.esps.find((e) => normaliza(e.nome) === normaliza(l[1])), uni = l[3] ? ctx.unis.find((u) => normaliza(u.nome) === normaliza(l[3])) : null;
+    // Confere os dados antes de enviar.
+    if (nome.length < 3) { erros.push(`Linha ${n + 1}: nome muito curto.`); continue; }
+    if (!esp) { erros.push(`Linha ${n + 1} (${nome}): especialidade "${l[1] || ''}" não existe.`); continue; }
+    if (l[3] && !uni) { erros.push(`Linha ${n + 1} (${nome}): unidade "${l[3]}" não existe.`); continue; }
+    try { await api.post('/clinica/profissionais', { nome, especialidade_id: esp.id, registro_profissional: l[2] || '', unidade_id: uni ? uni.id : null, tipo_ids: tipoIds }); ok++; }
+    catch (e) { erros.push(`Linha ${n + 1} (${nome}): ${e.message}`); }
+  }
+  return { ok, erros };
+}
+
 // PAINEL DA CLÍNICA (abas).
 async function pgPainel() {
   // Só administrador logado.
@@ -513,6 +833,18 @@ async function pgPainel() {
     agenda: async () => {
       // Busca as consultas do dia.
       const as = await api.get(`/clinica/agenda?data=${$('#dataAgenda').value}`);
+      // Guarda a lista para o botão de exportar.
+      abas._agenda = as;
+      // Calendário do mês: criado na primeira vez; depois só é atualizado (mantendo o dia escolhido).
+      const dia = $('#dataAgenda').value;
+      if (!abas._cal) abas._cal = montarCalendario($('#calBox'), { selecionado: dia,
+        // Consultas do mês pedido (uma única chamada).
+        buscar: (a, m) => api.get(`/clinica/agenda-mes?mes=${a}-${String(m).padStart(2, '0')}`),
+        // Texto de cada marca: hora e primeiro nome do paciente.
+        rotulo: (a) => `${a.inicio.slice(11, 16)} ${(a.paciente || '').split(' ')[0]}`,
+        // Clicar num dia abre a agenda daquele dia logo abaixo.
+        aoEscolher: (data) => { $('#dataAgenda').value = data; seguro(abas.agenda)(); $('#agendaBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
+      else abas._cal.recarregar(dia);
       // Agrupa por profissional.
       const por = {}; as.forEach((a) => (por[a.profissional] = por[a.profissional] || []).push(a));
       // Nomes dos profissionais que têm consultas.
@@ -534,12 +866,19 @@ async function pgPainel() {
     },
     // Aba PROFISSIONAIS.
     profissionais: async () => {
-      // Busca profissionais, especialidades e tipos.
-      const [ps, esps, tipos] = await Promise.all([api.get('/clinica/profissionais'), api.get('/especialidades'), api.get('/clinica/tipos-consulta')]);
+      // Busca profissionais, especialidades, tipos e unidades.
+      const [ps, esps, tipos, unis] = await Promise.all([api.get('/clinica/profissionais'), api.get('/especialidades'), api.get('/clinica/tipos-consulta'), api.get('/clinica/unidades')]);
+      // Seletor de unidade de cada linha (vazio = sem unidade).
+      const selUni = (p) => `<select data-unid="${p.id}" aria-label="Unidade de ${esc(p.nome)}"><option value="">—</option>${unis.map((u) => `<option value="${u.id}" ${u.id === p.unidade_id ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select>`;
       // Desenha a tabela.
-      $('#tbProf').innerHTML = ps.map((p) => `<tr><td>${esc(p.nome)}</td><td>${esc(p.especialidade)}</td><td>${esc(p.registro_profissional)}</td><td><span class="badge ${p.ativo ? 'ok' : 'inativo'}">${p.ativo ? 'Ativo' : 'Inativo'}</span></td><td><button class="btn sec peq" data-ativo="${p.id}" data-v="${p.ativo ? 0 : 1}">${p.ativo ? 'Desativar' : 'Ativar'}</button></td></tr>`).join('');
-      // Preenche o seletor de especialidades do formulário.
+      $('#tbProf').innerHTML = ps.map((p) => `<tr><td>${esc(p.nome)}</td><td>${esc(p.especialidade)}</td><td>${esc(p.registro_profissional)}</td><td>${selUni(p)}</td><td><span class="badge ${p.ativo ? 'ok' : 'inativo'}">${p.ativo ? 'Ativo' : 'Inativo'}</span></td><td><button class="btn sec peq" data-ativo="${p.id}" data-v="${p.ativo ? 0 : 1}">${p.ativo ? 'Desativar' : 'Ativar'}</button></td></tr>`).join('');
+      // Trocar a unidade de um profissional.
+      document.querySelectorAll('[data-unid]').forEach((sel) => (sel.onchange = seguro(async () => { await api.patch(`/clinica/profissionais/${sel.dataset.unid}/unidade`, { unidade_id: sel.value ? +sel.value : null }); aviso('Unidade atualizada.'); })));
+      // Preenche o seletor de especialidades e o de unidades do formulário.
       $('#pEsp').innerHTML = esps.map((e) => `<option value="${e.id}">${esc(e.nome)}</option>`).join('');
+      $('#pUni').innerHTML = '<option value="">Nenhuma</option>' + unis.map((u) => `<option value="${u.id}">${esc(u.nome)}</option>`).join('');
+      // Guarda as listas para a importação por planilha.
+      abas._imp = { esps, tipos, unis };
       // Cria as caixas de marcar dos tipos de consulta.
       $('#pTipos').innerHTML = tipos.map((t) => `<label class="check"><input type="checkbox" value="${t.id}" checked>${esc(t.nome)}</label>`).join('');
     },
@@ -548,7 +887,7 @@ async function pgPainel() {
       // Busca os tipos.
       const ts = await api.get('/clinica/tipos-consulta');
       // Desenha a tabela.
-      $('#tbTipos').innerHTML = ts.map((t) => `<tr><td>${esc(t.nome)}</td><td>${t.duracao_min} min</td><td>${t.eh_retorno ? 'Sim' : 'Não'}</td></tr>`).join('');
+      $('#tbTipos').innerHTML = ts.map((t) => `<tr><td>${esc(t.nome)}</td><td>${t.duracao_min} min</td><td>${t.eh_retorno ? 'Sim' : 'Não'}</td><td>${+t.valor ? 'R$ ' + (+t.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '—'}</td></tr>`).join('');
     },
     // Aba EXPEDIENTES (horários de trabalho).
     expedientes: async () => {
@@ -594,6 +933,8 @@ async function pgPainel() {
     relatorios: async () => {
       // Busca os números do período escolhido.
       const r = await api.get(`/clinica/relatorio?de=${$('#rDe').value}&ate=${$('#rAte').value}`);
+      // Guarda o relatório para o botão de exportar.
+      abas._rel = r;
       // Formata a porcentagem (ou '—' quando não há dados).
       const pct = (x) => (x === null ? '—' : x.toFixed(1).replace('.', ',') + '%');
       // Totais gerais.
@@ -609,6 +950,123 @@ async function pgPainel() {
         + `<h3>Por profissional</h3><div class="card tabela"><table>${cab('Profissional')}<tbody>${r.por_profissional.map((l) => tr(l.profissional, l)).join('') || vazio}</tbody></table></div>`
         + `<h3>Por dia</h3><div class="card tabela"><table>${cab('Dia')}<tbody>${r.por_dia.map((l) => tr(fmtDia(l.dia), l)).join('') || vazio}</tbody></table></div>`
         + '<p class="msg">Taxa de faltas = faltas ÷ (atendidas + faltas). Consultas passadas sem registro contam como atendidas, por isso marque as faltas na Agenda do dia.</p>';
+    },
+    // Aba INDICADORES: gráficos reais da clínica.
+    indicadores: async () => {
+      // Período escolhido (6, 12, 24 ou 60 meses); guarda para a próxima abertura da aba.
+      const per = abas.indPeriodo || 6; abas.indPeriodo = per;
+      // Busca os números prontos (calculados no servidor).
+      const r = await api.get('/clinica/indicadores?meses=' + per);
+      // Rótulos dos meses, mês atual, mês anterior e fidelidade.
+      const meses = r.meses.map((m) => rotuloMes(m.mes)), a = r.atual, ant = r.meses.length > 1 ? r.meses[r.meses.length - 2] : null, f = r.fidelidade;
+      const periodoTxt = per === 6 ? 'nos últimos 6 meses' : `nos últimos ${per} meses`;
+      // Dias da semana de segunda a sábado (domingo só aparece se houver consultas).
+      const ordem = [1, 2, 3, 4, 5, 6].concat(r.por_dia_semana[0] > 0 || r.faltas_dia[0].total > 0 ? [0] : []), nomesDia = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      // Cartões com os números principais do mês atual.
+      const kpi = (titulo, valor, nota) => `<div class="card kpi"><span class="kpi-t">${titulo}</span><strong class="kpi-v">${valor}</strong><span class="msg">${nota}</span></div>`;
+      // Horas e minutos escritos de forma legível.
+      const horasTxt = (min) => (min / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' h';
+      // Barra de progresso simples (valor em %, limitado a 100 para desenhar).
+      const barra = (pc) => `<div class="sim-trilho" aria-hidden="true"><i style="width:${Math.min(100, Math.max(2, pc || 0))}%"></i></div>`;
+      // Comparativo mês a mês: contagens variam em %, taxas variam em pontos percentuais. menorMelhor = queda é boa.
+      const linhaComp = (nome, x, y, tipo, menorMelhor) => {
+        let txt = '—', cls = '';
+        if (ant && x !== null && y !== null) {
+          // Diferença bruta e texto conforme o tipo.
+          const dif = x - y;
+          if (tipo === 'taxa') txt = (dif > 0 ? '▲ +' : dif < 0 ? '▼ ' : '= ') + dif.toFixed(1).replace('.', ',') + ' p.p.';
+          else if (y > 0) txt = (dif > 0 ? '▲ +' : dif < 0 ? '▼ ' : '= ') + (dif * 100 / y).toFixed(0) + '%';
+          else txt = dif > 0 ? '▲ novo' : '=';
+          cls = dif === 0 ? '' : ((dif > 0) !== !!menorMelhor ? 'ok' : 'ruim');
+        }
+        const fmt = (v) => (v === null ? '—' : tipo === 'taxa' ? fmtPct(v) : tipo === 'reais' ? reais(v) : v);
+        return `<tr><td>${nome}</td><td>${fmt(x)}</td><td>${ant ? fmt(y) : '—'}</td><td class="var ${cls}">${txt}</td></tr>`;
+      };
+      // Quanto falta para a meta (se houver).
+      const m = r.meta;
+      const metaHtml = `<div class="card"><h3>Meta mensal de consultas</h3>`
+        + (m ? `<p><strong>${m.realizado}</strong> de ${m.meta} consultas atendidas neste mês (${fmtPct(m.pct)}). ${m.falta ? `Faltam ${m.falta}.` : 'Meta atingida!'}</p>${barra(m.pct)}` : '<p class="msg">Defina uma meta de consultas atendidas por mês para acompanhar o quanto falta.</p>')
+        + `<form id="fMeta" class="linha" style="align-items:end"><div><label for="metaVal">${m ? 'Alterar a meta' : 'Meta do mês (consultas)'}</label><input id="metaVal" type="number" min="0" max="100000" step="1" value="${m ? m.meta : ''}" placeholder="Ex.: 80"></div><div><button class="btn" type="submit">Salvar meta</button></div></form></div>`;
+      // Desenha a aba inteira.
+      $('#indBox').innerHTML =
+        (r.demo ? '<p class="msg faixa-demo">Dados de demonstração: o histórico dos meses anteriores é fictício. Na versão completa, tudo vem das consultas reais da clínica.</p>' : '')
+        // Barra de controle: período e exportação.
+        + `<div class="ind-barra"><div class="ind-per" role="group" aria-label="Período">${[6, 12, 24, 60].map((n) => `<button type="button" class="btn sec peq" data-per="${n}" aria-pressed="${n === per}">${n} meses</button>`).join('')}</div>`
+        + `<div class="ind-per"><button type="button" class="btn sec peq" id="expInd">Exportar indicadores (CSV)</button></div></div>`
+        // Cartões do mês.
+        + '<div class="grade4">'
+        + kpi('Pacientes novos no mês', a.novos, 'primeira consulta na clínica')
+        + kpi('Pacientes que voltaram no mês', a.recorrentes, 'já tinham consultado antes')
+        + kpi('Taxa de retorno do mês', fmtPct(a.taxa_retorno), 'voltaram ÷ (novos + voltaram)')
+        + kpi('Pacientes fiéis', fmtPct(f.taxa), `${f.com_retorno} de ${f.pacientes} já voltaram pelo menos uma vez`)
+        + kpi('Receita do mês', reais(a.receita), 'soma do valor das consultas atendidas')
+        + kpi('Cancelamentos no mês', fmtPct(a.taxa_cancelamento), `${a.canceladas} de ${a.marcadas} consultas marcadas`)
+        + kpi('Ocupação da agenda', fmtPct(r.ocupacao.geral), `horários usados ÷ disponíveis ${periodoTxt}`)
+        + kpi('Antecedência média', r.antecedencia.media_dias === null ? '—' : String(r.antecedencia.media_dias).replace('.', ',') + ' dias', 'entre marcar e consultar')
+        + '</div>'
+        + '<div class="grade2">' + metaHtml
+        // Comparativo mês a mês.
+        + `<div class="card"><h3>Comparativo: este mês x mês anterior</h3><div class="tabela"><table><thead><tr><th>Indicador</th><th>${rotuloMes(a.mes)}</th><th>${ant ? rotuloMes(ant.mes) : '—'}</th><th>Variação</th></tr></thead><tbody>`
+        + linhaComp('Pacientes novos', a.novos, ant && ant.novos, 'n') + linhaComp('Pacientes que voltaram', a.recorrentes, ant && ant.recorrentes, 'n')
+        + linhaComp('Consultas atendidas', a.atendidas, ant && ant.atendidas, 'n') + linhaComp('Faltas', a.faltas, ant && ant.faltas, 'n', true)
+        + linhaComp('Taxa de faltas', a.taxa_faltas, ant && ant.taxa_faltas, 'taxa', true) + linhaComp('Taxa de cancelamento', a.taxa_cancelamento, ant && ant.taxa_cancelamento, 'taxa', true)
+        + linhaComp('Receita', a.receita, ant && ant.receita, 'reais') + '</tbody></table></div></div></div>'
+        // Gráficos por mês.
+        + '<div class="grade2">'
+        + `<div class="card"><h3>Pacientes novos x que voltaram</h3><p class="legenda"><span class="sw g-a"></span>Novos <span class="sw g-b"></span>Voltaram</p>${graficoBarras(meses, [{ nome: 'Novos', classe: 'g-a', valores: r.meses.map((x) => x.novos) }, { nome: 'Voltaram', classe: 'g-b', valores: r.meses.map((x) => x.recorrentes) }], 'Pacientes novos e que voltaram por mês')}</div>`
+        + `<div class="card"><h3>Taxa de retorno por mês</h3><p class="legenda">Quanto da agenda é de pacientes que já conhecem a clínica</p>${graficoLinha(meses, r.meses.map((x) => x.taxa_retorno), 'Taxa de retorno de pacientes por mês')}</div>`
+        + `<div class="card"><h3>Taxa de faltas por mês</h3><p class="legenda">Faltas ÷ (atendidas + faltas). Menor é melhor</p>${graficoLinha(meses, r.meses.map((x) => x.taxa_faltas), 'Taxa de faltas por mês')}</div>`
+        + `<div class="card"><h3>Taxa de cancelamentos por mês</h3><p class="legenda">Canceladas ÷ marcadas. A reutilização do horário pela lista de espera ainda não é medida</p>${graficoLinha(meses, r.meses.map((x) => x.taxa_cancelamento), 'Taxa de cancelamentos por mês')}</div>`
+        + `<div class="card"><h3>Consultas atendidas por mês</h3><p class="legenda">Volume de atendimentos</p>${graficoBarras(meses, [{ nome: 'Atendidas', classe: 'g-a', valores: r.meses.map((x) => x.atendidas) }], 'Consultas atendidas por mês')}</div>`
+        + `<div class="card"><h3>Receita por mês</h3><p class="legenda">Valor dos tipos de consulta atendidos, em R$ mil</p>${graficoBarras(meses, [{ nome: 'Receita (R$ mil)', classe: 'g-b', valores: r.meses.map((x) => Math.round(x.receita / 100) / 10) }], 'Receita por mês em reais mil')}</div>`
+        + `<div class="card"><h3>Dias da semana mais movimentados</h3><p class="legenda">Consultas atendidas ${periodoTxt}</p>${graficoBarras(ordem.map((d) => nomesDia[d]), [{ nome: 'Consultas', classe: 'g-b', valores: ordem.map((d) => r.por_dia_semana[d]) }], 'Consultas por dia da semana')}</div>`
+        + `<div class="card"><h3>Horários mais procurados</h3><p class="legenda">Consultas atendidas por hora de início</p>${graficoBarras(r.por_hora.map((h) => h.hora + 'h'), [{ nome: 'Consultas', classe: 'g-a', valores: r.por_hora.map((h) => h.total) }], 'Consultas por horário')}</div>`
+        + `<div class="card"><h3>Faltas por dia da semana</h3><p class="legenda">Taxa de faltas de cada dia ${periodoTxt}</p>${graficoBarras(ordem.map((d) => nomesDia[d]), [{ nome: 'Faltas', classe: 'g-b', valores: ordem.map((d) => r.faltas_dia[d].taxa || 0) }], 'Taxa de faltas por dia da semana', '%')}</div>`
+        + `<div class="card"><h3>Antecedência do agendamento</h3><p class="legenda">Quantos dias antes o paciente marca</p>${graficoBarras(['Mesmo dia', '1-2 dias', '3-7 dias', '8-15 dias', '16+ dias'], [{ nome: 'Consultas', classe: 'g-a', valores: r.antecedencia.faixas }], 'Antecedência do agendamento')}</div>`
+        + '</div>'
+        // Tabelas: ocupação, faltas por profissional e receita por convênio.
+        + '<div class="grade2">'
+        + `<div class="card"><h3>Ocupação da agenda por profissional</h3><p class="legenda">Horas atendidas ÷ horas de expediente ${periodoTxt}. Não desconta bloqueios (férias e feriados)</p><div class="tabela"><table><thead><tr><th>Profissional</th><th>Ocupação</th><th>Horas</th></tr></thead><tbody>`
+        + (r.ocupacao.profissionais.length ? r.ocupacao.profissionais.map((o) => `<tr><td>${esc(o.nome)}</td><td>${fmtPct(o.taxa)}${barra(o.taxa)}</td><td>${horasTxt(o.usado_min)} de ${horasTxt(o.disponivel_min)}</td></tr>`).join('') : '<tr><td colspan="3" class="msg">Cadastre expedientes para calcular a ocupação.</td></tr>') + '</tbody></table></div></div>'
+        + `<div class="card"><h3>Faltas por profissional</h3><p class="legenda">Faltas ÷ (atendidas + faltas) ${periodoTxt}</p><div class="tabela"><table><thead><tr><th>Profissional</th><th>Faltas</th><th>Taxa</th></tr></thead><tbody>`
+        + (r.faltas_prof.length ? r.faltas_prof.map((o) => `<tr><td>${esc(o.nome)}</td><td>${o.faltas} de ${o.atendidas + o.faltas}</td><td>${fmtPct(o.taxa)}</td></tr>`).join('') : '<tr><td colspan="3" class="msg">Sem consultas no período.</td></tr>') + '</tbody></table></div></div>'
+        + `<div class="card"><h3>Receita por convênio ou particular</h3><p class="legenda">Total ${periodoTxt}: ${reais(r.receita.total)}</p><div class="tabela"><table><thead><tr><th>Convênio</th><th>Consultas</th><th>Receita</th></tr></thead><tbody>`
+        + (r.receita.por_convenio.length ? r.receita.por_convenio.map((c) => `<tr><td>${esc(c.convenio)}</td><td>${c.consultas}</td><td>${reais(c.receita)}</td></tr>`).join('') : '<tr><td colspan="3" class="msg">Sem consultas atendidas no período.</td></tr>') + '</tbody></table></div><p class="msg">Informe o valor em Tipos de consulta para a receita aparecer.</p></div>'
+        // Pacientes inativos.
+        + `<div class="card"><h3>Pacientes inativos</h3><p class="legenda">Sem consulta há mais de 6 meses e sem retorno marcado: ${r.inativos.total}${r.inativos.total > 100 ? ' (mostrando os 100 mais antigos)' : ''}</p><div class="tabela"><table><thead><tr><th>Paciente</th><th>Contato</th><th>Última visita</th></tr></thead><tbody>`
+        + (r.inativos.lista.length ? r.inativos.lista.slice(0, 20).map((i) => `<tr><td>${esc(i.nome)}</td><td>${esc(i.telefone)}<br><span class="msg">${esc(i.email)}</span></td><td>${esc(fmtDia(i.ultima_visita))}<br><span class="msg">há ${i.meses_sem_voltar} meses</span></td></tr>`).join('') : '<tr><td colspan="3" class="msg">Nenhum paciente inativo.</td></tr>')
+        + `</tbody></table></div>${r.inativos.total > 20 ? '<p class="msg">Mostrando 20; o CSV traz a lista completa.</p>' : ''}<button type="button" class="btn sec peq" id="expInat" ${r.inativos.total ? '' : 'disabled'}>Exportar lista (CSV)</button></div>`
+        + '</div>';
+      // Botões de período: guardam a escolha e recarregam a aba.
+      document.querySelectorAll('[data-per]').forEach((bt) => (bt.onclick = seguro(async () => { abas.indPeriodo = +bt.dataset.per; await abas.indicadores(); })));
+      // Salvar meta mensal.
+      $('#fMeta').onsubmit = seguro(async (ev) => { ev.preventDefault(); await api.patch('/clinica/meta', { meta_mensal: +$('#metaVal').value || 0 }); aviso('Meta salva.'); await abas.indicadores(); });
+      // Exportar indicadores por mês para planilha.
+      $('#expInd').onclick = () => baixarCSV(`indicadores_${per}_meses.csv`, [['Mês', 'Pacientes novos', 'Pacientes que voltaram', 'Consultas atendidas', 'Faltas', 'Taxa de faltas (%)', 'Canceladas', 'Taxa de cancelamento (%)', 'Receita (R$)']]
+        .concat(r.meses.map((x) => [x.mes, x.novos, x.recorrentes, x.atendidas, x.faltas, x.taxa_faltas, x.canceladas, x.taxa_cancelamento, x.receita])));
+      // Exportar a lista de pacientes inativos.
+      $('#expInat').onclick = () => baixarCSV('pacientes_inativos.csv', [['Paciente', 'Telefone', 'E-mail', 'Última visita', 'Meses sem voltar']].concat(r.inativos.lista.map((i) => [i.nome, i.telefone, i.email, i.ultima_visita, i.meses_sem_voltar])));
+    },
+    // Aba PERFIL E PLANO: página pública, unidades e plano da clínica.
+    perfil: async () => {
+      // Busca perfil (descrição, plano, uso) e unidades.
+      const [r, unis] = await Promise.all([api.get('/clinica/perfil'), api.get('/clinica/unidades')]);
+      // Endereço completo da página pública (para copiar e divulgar).
+      const url = new URL(base() + 'pages/clinica.html?id=' + r.clinica_id, location.href).href, pl = r.plano;
+      // Texto "usados de limite" (sem limite aparece como 'sem limite').
+      const lim = (usado, max) => `${usado} de ${max === null ? 'sem limite' : max}`;
+      $('#perfilBox').innerHTML = '<div class="grade2">'
+        + `<div class="card"><h3>Plano atual: ${esc(pl.rotulo)}</h3><p>Profissionais ativos: <strong>${lim(r.uso.profissionais, pl.max_profissionais)}</strong><br>Unidades: <strong>${lim(r.uso.unidades, pl.max_unidades)}</strong>${pl.preco ? `<br>Valor sugerido: R$ ${pl.preco}/mês` : ''}</p><p class="msg">Para mudar de plano, fale com a equipe do AgendaFácil. A cobrança ainda não é automática.</p></div>`
+        + `<div class="card"><h3>Página pública da clínica</h3><p class="msg">Qualquer pessoa com o link vê o nome, o endereço, a descrição e os profissionais, e pode ir direto para o agendamento.</p><label for="pubUrl">Link para divulgar</label><input id="pubUrl" readonly value="${esc(url)}"><p style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn sec peq" id="pubCopiar">Copiar link</button><a class="btn sec peq" href="${esc(url)}" target="_blank" rel="noopener">Abrir página</a></p></div>`
+        + `<div class="card"><h3>Descrição da clínica</h3><form id="fDesc"><label for="descTxt">Texto da página pública (até 300 caracteres)</label><textarea id="descTxt" maxlength="300" rows="4" style="width:100%">${esc(r.descricao || '')}</textarea><button class="btn" style="margin-top:.8rem">Salvar descrição</button></form></div>`
+        + `<div class="card"><h3>Unidades</h3><div class="tabela"><table><thead><tr><th>Nome</th><th>Endereço</th></tr></thead><tbody>${unis.length ? unis.map((u) => `<tr><td>${esc(u.nome)}</td><td>${esc(u.endereco || '—')}</td></tr>`).join('') : '<tr><td colspan="2" class="msg">Nenhuma unidade. Sem unidades, a clínica funciona como um único local.</td></tr>'}</tbody></table></div><form id="fUni"><div class="linha"><div><label for="uNome">Nome da unidade</label><input id="uNome" required></div><div><label for="uEnd">Endereço</label><input id="uEnd"></div></div><button class="btn" style="margin-top:.8rem">Adicionar unidade</button></form><p class="msg">Depois, escolha a unidade de cada profissional na aba Profissionais.</p></div>`
+        + '</div>';
+      // Copiar o link para a área de transferência.
+      $('#pubCopiar').onclick = seguro(async () => { await navigator.clipboard.writeText(url); aviso('Link copiado.'); });
+      // Salvar a descrição.
+      $('#fDesc').onsubmit = seguro(async (ev) => { ev.preventDefault(); await api.patch('/clinica/perfil', { descricao: $('#descTxt').value.trim() }); aviso('Descrição salva.'); });
+      // Adicionar unidade (o servidor recusa se passar do limite do plano).
+      $('#fUni').onsubmit = seguro(async (ev) => { ev.preventDefault(); await api.post('/clinica/unidades', { nome: $('#uNome').value.trim(), endereco: $('#uEnd').value.trim() }); aviso('Unidade adicionada.'); await abas.perfil(); });
     },
   };
   // Troca de aba.
@@ -626,6 +1084,22 @@ async function pgPainel() {
   $('#dataAgenda').value = hoje(); $('#dataAgenda').onchange = seguro(abas.agenda); $('#dataLemb').value = amanha(); $('#dataLemb').onchange = seguro(abas.lembretes); $('#eProf').onchange = seguro(abas.expedientes);
   // Relatório: do dia 1º do mês até hoje; bloqueios: não aceita datas passadas.
   $('#rDe').value = hoje().slice(0, 8) + '01'; $('#rAte').value = hoje(); $('#bIni').min = $('#bFim').min = hoje();
+  // Exportar a agenda do dia para planilha.
+  $('#expAgenda').onclick = () => baixarCSV(`agenda_${$('#dataAgenda').value}.csv`, [['Início', 'Fim', 'Profissional', 'Paciente', 'Telefone', 'Tipo', 'Status']].concat((abas._agenda || []).map((a) => [a.inicio.replace('T', ' ').slice(0, 16), a.fim.replace('T', ' ').slice(0, 16), a.profissional, a.paciente, a.telefone, a.tipo, a.status])));
+  // Exportar o relatório do período.
+  $('#expRel').onclick = () => { const r = abas._rel; if (!r) { aviso('Gere o relatório primeiro.'); return; } const l = (n, x) => [n, x.total, x.atendidas, x.faltas, x.canceladas, x.futuras, x.taxa_faltas]; baixarCSV(`relatorio_${$('#rDe').value}_${$('#rAte').value}.csv`, [['Grupo', 'Total', 'Atendidas', 'Faltas', 'Canceladas', 'Futuras', 'Taxa de faltas (%)'], l('TOTAL', r.totais)].concat(r.por_profissional.map((x) => l('Profissional: ' + x.profissional, x)), r.por_dia.map((x) => l('Dia: ' + x.dia, x)))); };
+  // Modelo de planilha para importar profissionais.
+  $('#impModelo').onclick = () => baixarCSV('modelo_profissionais.csv', [['nome', 'especialidade', 'registro', 'unidade'], ['Dra. Exemplo Silva', 'Clínica geral', 'CRM-XX 12345', ''], ['Dr. Exemplo Souza', 'Dermatologia', 'CRM-XX 54321', 'Unidade Centro']]);
+  // Escolher o arquivo CSV: importa e mostra o resultado.
+  $('#impArq').onchange = seguro(async (ev) => {
+    const arq = ev.target.files[0]; if (!arq) return;
+    // Garante que as listas (especialidades, tipos e unidades) foram carregadas.
+    if (!abas._imp) await abas.profissionais();
+    const r = await importarProfissionais(await arq.text(), abas._imp);
+    $('#impRes').innerHTML = `<p><strong>${r.ok} profissional(is) importado(s).</strong>${r.erros.length ? ` ${r.erros.length} linha(s) com problema:` : ''}</p>${r.erros.length ? '<ul>' + r.erros.map((e) => `<li>${esc(e)}</li>`).join('') + '</ul>' : ''}`;
+    // Limpa o campo de arquivo e atualiza a tabela.
+    ev.target.value = ''; await abas.profissionais();
+  });
   // Preenche o seletor de dias da semana.
   $('#DIAopts').innerHTML = DIAS.map((d, i) => `<option value="${i}">${d}</option>`).join('');
   // Um único ouvinte de cliques para todos os botões do painel (cada botão traz um data-... que diz o que fazer).
@@ -684,7 +1158,7 @@ async function pgPainel() {
     // Impede o envio normal da página.
     ev.preventDefault();
     // Envia ao servidor.
-    await api.post('/clinica/profissionais', { nome: $('#pNome').value.trim(), especialidade_id: +$('#pEsp').value, registro_profissional: $('#pReg').value.trim(), tipo_ids: [...document.querySelectorAll('#pTipos input:checked')].map((i) => +i.value) });
+    await api.post('/clinica/profissionais', { nome: $('#pNome').value.trim(), especialidade_id: +$('#pEsp').value, registro_profissional: $('#pReg').value.trim(), unidade_id: +$('#pUni').value || null, tipo_ids: [...document.querySelectorAll('#pTipos input:checked')].map((i) => +i.value) });
     // Limpa o formulário, avisa e atualiza a tabela.
     ev.target.reset(); aviso('Profissional salvo.'); await abas.profissionais();
   });
@@ -693,7 +1167,7 @@ async function pgPainel() {
     // Impede o envio normal da página.
     ev.preventDefault();
     // Envia ao servidor.
-    await api.post('/clinica/tipos-consulta', { nome: $('#tNome').value.trim(), duracao_min: +$('#tDur').value, eh_retorno: $('#tRet').checked ? 1 : 0 });
+    await api.post('/clinica/tipos-consulta', { nome: $('#tNome').value.trim(), duracao_min: +$('#tDur').value, eh_retorno: $('#tRet').checked ? 1 : 0, valor: $('#tValor').value.replace(',', '.') });
     // Limpa o formulário, avisa e atualiza a tabela.
     ev.target.reset(); aviso('Tipo de consulta salvo.'); await abas.tipos();
   });
@@ -781,6 +1255,7 @@ async function pgConfirmar() {
 // ATALHOS DE ROLAGEM (páginas Início e Recursos): ao clicar, o bloco de destino pisca, para o clique sempre ter efeito visível
 // (principalmente quando a página não tem mais para onde rolar, como no atalho 'Segurança').
 function ativarAtalhos() {
+  // Rolagem suave até a seção clicada e destaque temporário.
   document.querySelectorAll('.pilulas.sep a[href^="#"]').forEach((a) => {
     a.addEventListener('click', () => {
       // Bloco de destino (a seção com o id do link).
@@ -795,7 +1270,9 @@ function ativarAtalhos() {
 // BOTÃO "MOSTRAR SENHA" (olhinho): coloca, em todo campo de senha, um botão com ícone de olho que alterna entre esconder (●●●) e mostrar o texto.
 // Desenhos (SVG) dos dois estados: olho aberto = "clique para mostrar"; olho riscado = "clique para ocultar".
 const OLHO_ABERTO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+// Ícone de olho cortado, usado quando a senha está visível.
 const OLHO_RISCADO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+// Coloca um botão "mostrar senha" em todos os campos de senha.
 function ativarMostrarSenha() {
   document.querySelectorAll('input[type="password"]').forEach((campo) => {
     // Cria uma 'caixa' ao redor do campo, para posicionar o botão dentro dele (à direita).
@@ -820,10 +1297,130 @@ function ativarMostrarSenha() {
   });
 }
 
+// ===== PÁGINAS DE VENDA (PIT) =====
+// Contato mostrado no fim da página 'Para clínicas'. TROQUE pelos dados reais da equipe antes de apresentar.
+const CONTATO = { email: 'contato@agendafacil.exemplo', telefone: '(00) 00000-0000' };
+// Depoimentos de clientes (só mostre com autorização). Lista vazia = seção escondida. Formato: { nome: 'Dra. Ana', clinica: 'Clínica X', texto: '...' }
+const DEPOIMENTOS = [];
+
+// Cenários do simulador: nome e % de redução das faltas.
+const CENARIOS_SIM = [['Conservador', 15], ['Realista', 30], ['Otimista', 45]];
+// Campos do simulador: chave, rótulo, valor inicial, unidade e dica opcional.
+const CAMPOS_SIM = [
+  ['consultas', 'Consultas por mês', 300, 'consultas', ''],
+  ['valor', 'Valor médio da consulta', 150, 'R$', ''],
+  ['faltas', 'Taxa de faltas hoje', 15, '%', ''],
+  ['reducao', 'Redução esperada das faltas', 30, '%', 'hipótese a validar no teste de 30 dias'],
+  ['minutos', 'Minutos de telefone por agendamento', 5, 'min', ''],
+  ['online', 'Agendamentos feitos sozinhos pelo paciente', 50, '%', ''],
+  ['hora', 'Custo da hora da recepção', 20, 'R$', ''],
+  ['mensalidade', 'Mensalidade do AgendaFácil', 149, 'R$', 'valor sugerido, a combinar']
+];
+// Limita um número entre mínimo e máximo.
+const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+// Lê um número digitado (aceita vírgula e R$); texto inválido ou negativo vira 0.
+const lerNum = (t) => { const n = parseFloat(String(t).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+// Escreve um número no padrão brasileiro (ex.: 1.250,5).
+const nBR = (v, casas = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+// Escreve um valor em reais (ex.: R$ 2.025).
+const reais = (v) => 'R$ ' + nBR(Math.round(v));
+// Faz as contas do simulador com os números informados.
+function calcSim(p) {
+  const faltas = limitar(p.faltas, 0, 100) / 100, red = limitar(p.reducao, 0, 100) / 100, onl = limitar(p.online, 0, 100) / 100;
+  // Consultas recuperadas por mês = consultas × faltas × redução.
+  const recup = p.consultas * faltas * red;
+  // Receita extra por mês e em 12 meses.
+  const mes = recup * p.valor, ano = mes * 12;
+  // Horas de telefone liberadas por mês e quanto isso vale em tempo da equipe.
+  const horas = p.consultas * onl * p.minutos / 60;
+  // Retorno sobre a mensalidade (vazio se a mensalidade for 0) e consultas para a mensalidade se pagar.
+  const retorno = p.mensalidade > 0 ? mes / p.mensalidade : null;
+  const equilibrio = p.mensalidade > 0 && p.valor > 0 ? Math.max(1, Math.ceil(p.mensalidade / p.valor)) : null;
+  return { recup, mes, ano, horas, tempo: horas * p.hora, retorno, equilibrio, liquidoAno: (mes - p.mensalidade) * 12, faltasHoje: p.consultas * faltas };
+}
+// Desenha o simulador dentro de #simBox e liga os campos.
+function montarSimulador() {
+  const box = $('#simBox');
+  // Formulário à esquerda e resultados à direita.
+  box.innerHTML = `<div class="sim"><div class="sim-form"><div class="sim-cen" id="simCen" role="group" aria-label="Cenários">${CENARIOS_SIM.map(([n, r]) => `<button type="button" class="btn sec peq" data-red="${r}">${n} (${r}%)</button>`).join('')}</div>`
+    + CAMPOS_SIM.map(([k, rot, ini, un, dica]) => `<label for="sim_${k}">${rot}${dica ? ` <span class="msg">(${dica})</span>` : ''}</label><div class="sim-linha"><input id="sim_${k}" inputmode="decimal" value="${ini}" autocomplete="off"><span class="msg">${un}</span></div>`).join('')
+    + `</div><div class="sim-res"><div class="sim-grande"><small>Receita recuperada em 12 meses com menos faltas</small><strong id="sAno"></strong><span id="sLiq"></span></div>`
+    + `<div class="sim-cards"><div class="pit-card"><small>Consultas recuperadas por mês</small><strong id="sRec"></strong><span class="msg" id="sRecD"></span></div><div class="pit-card"><small>Receita extra por mês</small><strong id="sMes"></strong><span class="msg">antes de descontar a mensalidade</span></div><div class="pit-card"><small>Retorno sobre a mensalidade</small><strong id="sRoi"></strong><span class="msg" id="sRoiD"></span></div><div class="pit-card"><small>Horas liberadas por mês</small><strong id="sHor"></strong><span class="msg" id="sHorD"></span></div></div>`
+    + `<div class="pit-card"><h3>Ganho líquido em 12 meses, por cenário</h3><div id="simGraf"></div></div>`
+    + `<details class="pit-duvida"><summary>Como calculamos</summary><p>Consultas recuperadas = consultas × taxa de faltas × redução. Receita extra = recuperadas × valor da consulta. Horas liberadas = consultas × % feitas pelo paciente × minutos ÷ 60. O tempo liberado não entra no retorno.</p></details>`
+    + `<p class="msg">Estimativa feita com os números informados, sem garantia de resultado. A redução de faltas depende de cada clínica e deve ser medida no teste de 30 dias.</p>`
+    + `<p><button type="button" class="btn sec" id="simCopiar">Copiar resumo</button></p></div></div>`;
+  // Lê todos os campos e devolve as premissas.
+  const ler = () => Object.fromEntries(CAMPOS_SIM.map(([k]) => [k, lerNum($('#sim_' + k).value)]));
+  // Atualiza todos os números e o gráfico.
+  const atualizar = () => {
+    const p = ler(), r = calcSim(p);
+    $('#sAno').textContent = reais(r.ano);
+    $('#sLiq').textContent = `Depois de pagar 12 mensalidades (${reais(p.mensalidade * 12)}): ${reais(r.liquidoAno)}.`;
+    $('#sRec').textContent = nBR(r.recup, r.recup < 10 ? 1 : 0);
+    $('#sRecD').textContent = `de ${nBR(r.faltasHoje)} faltas por mês`;
+    $('#sMes').textContent = reais(r.mes);
+    $('#sRoi').textContent = r.retorno === null ? '—' : nBR(r.retorno, 1) + 'x';
+    $('#sRoiD').textContent = r.equilibrio === null ? '' : `a mensalidade se paga com ${r.equilibrio} consulta(s) recuperada(s) por mês`;
+    $('#sHor').textContent = nBR(r.horas, 1);
+    $('#sHorD').textContent = `equivale a ${reais(r.tempo)} por mês de tempo da equipe`;
+    // Marca o botão do cenário que bate com a redução digitada.
+    document.querySelectorAll('#simCen button').forEach((b) => b.setAttribute('aria-pressed', String(Math.round(p.reducao) === +b.dataset.red)));
+    // Gráfico de barras HTML: um cenário por linha, com a largura proporcional ao ganho.
+    const vals = CENARIOS_SIM.map(([n, red]) => [n, red, calcSim({ ...p, reducao: red }).liquidoAno]);
+    const max = Math.max(1, ...vals.map((v) => Math.abs(v[2])));
+    $('#simGraf').innerHTML = vals.map(([n, red, v]) => `<div class="sim-barra"><span>${n} (${red}%)</span><div class="sim-trilho"><i class="${v < 0 ? 'neg' : ''}" style="width:${Math.max(2, Math.abs(v) / max * 100)}%"></i></div><b>${reais(v)}</b></div>`).join('');
+  };
+  // Qualquer digitação recalcula.
+  box.addEventListener('input', atualizar);
+  // Botões de cenário preenchem a redução de faltas.
+  $('#simCen').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; $('#sim_reducao').value = b.dataset.red; atualizar(); };
+  // Copiar resumo para a área de transferência.
+  $('#simCopiar').onclick = seguro(async () => {
+    const p = ler(), r = calcSim(p);
+    const txt = `Simulação AgendaFácil\nConsultas por mês: ${nBR(p.consultas)} | Valor médio: ${reais(p.valor)} | Faltas: ${nBR(p.faltas)}% | Redução esperada: ${nBR(p.reducao)}%\nConsultas recuperadas por mês: ${nBR(r.recup, 1)}\nReceita extra por mês: ${reais(r.mes)}\nReceita extra em 12 meses: ${reais(r.ano)}\nDepois de 12 mensalidades: ${reais(r.liquidoAno)}\nHoras liberadas por mês: ${nBR(r.horas, 1)}\nEstimativa sem garantia de resultado.`;
+    await navigator.clipboard.writeText(txt); aviso('Resumo copiado.');
+  });
+  atualizar();
+}
+// Página 'Para clínicas': liga o simulador, o contato e, se houver, os depoimentos.
+function pgPitClinicas() {
+  // Desenha o simulador de ganho.
+  montarSimulador();
+  // Escreve o contato (troque os dados em CONTATO).
+  $('#contatoBox').innerHTML = `Contato: <a href="mailto:${esc(CONTATO.email)}">${esc(CONTATO.email)}</a> · ${esc(CONTATO.telefone)}`;
+  // Depoimentos: só aparecem se a lista tiver itens.
+  if (DEPOIMENTOS.length) {
+    $('#depBox').innerHTML = DEPOIMENTOS.map((d) => `<div class="pit-card"><p>“${esc(d.texto)}”</p><p class="msg">${esc(d.nome)} · ${esc(d.clinica)}</p></div>`).join('');
+    $('#depoimentos').hidden = false;
+  }
+}
+// Página 'Para pacientes': é só conteúdo, não precisa de lógica.
+function pgPitPacientes() {}
+
+// Página pública da clínica (pages/clinica.html?id=N): qualquer pessoa com o link vê, sem login.
+async function pgClinicaPublica() {
+  // Número da clínica na URL.
+  const id = +new URLSearchParams(location.search).get('id'), box = $('#perfilPub');
+  // Sem número válido, avisa.
+  if (!id) { box.innerHTML = '<h1>Clínica não encontrada</h1><p class="lead">O link está incompleto.</p>'; return; }
+  try {
+    const c = await api.get(`/clinicas/${id}/perfil`);
+    // Título da aba com o nome da clínica.
+    document.title = c.nome + ' · AgendaFácil';
+    // Lista de profissionais (com unidade, quando houver).
+    const profs = c.profissionais.length ? '<div class="grade3" style="text-align:left">' + c.profissionais.map((p) => `<div class="pit-card"><h3>${esc(p.nome)}</h3><p>${esc(p.especialidade)}${p.unidade ? ' · ' + esc(p.unidade) : ''}</p></div>`).join('') + '</div>' : '<p class="msg">Os profissionais aparecerão aqui quando tiverem horários cadastrados.</p>';
+    const unis = c.unidades.length ? '<h2>Unidades</h2><div class="grade3" style="text-align:left">' + c.unidades.map((u) => `<div class="pit-card"><h3>${esc(u.nome)}</h3><p>${esc(u.endereco || '')}</p></div>`).join('') + '</div>' : '';
+    box.style.maxWidth = '980px';
+    box.innerHTML = `<p class="pit-selo">Agende online</p><h1>${esc(c.nome)}</h1>${c.descricao ? `<p class="lead">${esc(c.descricao)}</p>` : ''}<p>${c.endereco ? esc(c.endereco) : ''}${c.endereco && c.telefone ? ' · ' : ''}${c.telefone ? esc(c.telefone) : ''}</p><p class="pit-acoes"><a class="btn pilula" href="agendar.html?clinica=${c.id}">Agendar consulta</a></p>${unis}<h2 style="margin-top:2rem">Profissionais</h2>${profs}`;
+  } catch (e) { box.innerHTML = `<h1>Clínica não encontrada</h1><p class="lead">${esc(e.message)}</p>`; }
+}
+
 // Quando a página termina de carregar...
 document.addEventListener('DOMContentLoaded', () => {
   // Quem já está logado não precisa ver login/cadastro: vai direto para a própria tela.
   const logado = usuarioLogado();
+  // Quem já está logado é levado direto ao painel ou à tela de agendar.
   if (logado && sessionStorage.getItem('af_token') && ['acesso', 'login', 'cadastro', 'cadastro-clinica'].includes(document.body.dataset.page)) {
     location.replace(logado.perfil === 'admin_clinica' ? base() + 'pages/painel.html' : base() + 'pages/agendar.html'); return;
   }
@@ -835,8 +1432,10 @@ document.addEventListener('DOMContentLoaded', () => {
   ativarMostrarSenha();
   // ...desenha a barra do topo e o rodapé...
   renderTopo(); renderRodape();
+  // ...liga o sino de avisos do paciente e as animações de entrada...
+  montarSino(); ativarRevelar();
   // ...escolhe a função da tela pelo data-page do <body>...
-  const pg = { esqueci: pgEsqueci, redefinir: pgRedefinir, 'alterar-senha': pgAlterarSenha, acesso: pgAcesso, login: pgLogin, cadastro: pgCadastro, 'cadastro-clinica': pgCadastroClinica, agendar: pgAgendar, meus: pgMeus, painel: pgPainel, confirmar: pgConfirmar }[document.body.dataset.page];
+  const pg = { inicio: pgInicio, esqueci: pgEsqueci, redefinir: pgRedefinir, 'alterar-senha': pgAlterarSenha, acesso: pgAcesso, login: pgLogin, cadastro: pgCadastro, 'cadastro-clinica': pgCadastroClinica, agendar: pgAgendar, meus: pgMeus, painel: pgPainel, confirmar: pgConfirmar, 'pit-clinicas': pgPitClinicas, 'pit-pacientes': pgPitPacientes, 'clinica-publica': pgClinicaPublica }[document.body.dataset.page];
   // ...e executa (mostrando qualquer erro na tela).
   if (pg) seguro(pg)();
 });

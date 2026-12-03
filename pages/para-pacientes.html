@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Idioma da página: português do Brasil. -->
+<html lang="pt-BR">
+<head>
+<!-- Codificação dos caracteres (os acentos funcionam). -->
+<meta charset="utf-8">
+<!-- Faz a página se ajustar à largura do celular. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Ícone da aba do navegador. -->
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<title>Para pacientes · AgendaFácil</title>
+<!-- Liga o arquivo de estilos (cores e layout). -->
+<link rel="stylesheet" href="../css/style.css?v=22">
+<link rel="stylesheet" href="../css/tema3.css?v=22">
+</head>
+<!-- data-page diz ao main.js qual tela é esta. -->
+<body data-page="pit-pacientes">
+<!-- Espaço da barra do topo: o main.js a desenha conforme quem está logado. -->
+<header class="topo" id="topo"></header>
+<!-- Conteúdo principal da página. -->
+<main>
+<!-- Abertura: promessa principal para o paciente. -->
+<section class="pit-hero">
+<p class="pit-selo">Para pacientes</p>
+<h1>Agende sua consulta sem ligar para ninguém</h1>
+<p class="lead">Escolha o profissional, veja os horários livres e confirme em poucos toques, no horário que for melhor para você.</p>
+<p class="pit-acoes"><a class="btn pilula" href="cadastro.html">Criar minha conta</a><a class="btn sec pilula" href="login.html">Já tenho conta</a></p>
+</section>
+<!-- Faixa de atalhos desta página. -->
+<nav class="pilulas sep" aria-label="Atalhos"><a href="#passos">Como funciona</a><a href="#vantagens">Vantagens</a><a href="#duvidas">Dúvidas</a></nav>
+
+<!-- Passo a passo. -->
+<section class="pit-sec" id="passos">
+<h2>Como funciona</h2>
+<div class="grade3">
+<div class="pit-card"><span class="pit-num">1</span><h3>Crie sua conta</h3><p>Com seu nome, telefone, e-mail e uma senha. Leva poucos minutos.</p></div>
+<div class="pit-card"><span class="pit-num">2</span><h3>Escolha o horário</h3><p>Tipo de consulta, profissional e data. Aparecem só os horários realmente livres.</p></div>
+<div class="pit-card"><span class="pit-num">3</span><h3>Confirme</h3><p>A clínica recebe o agendamento na hora e você acompanha tudo em Meus agendamentos.</p></div>
+</div>
+</section>
+
+<!-- Vantagens para o paciente. -->
+<section class="pit-sec" id="vantagens">
+<h2>Por que usar</h2>
+<div class="grade3">
+<div class="pit-card"><h3>A qualquer hora</h3><p>Agende de madrugada ou no intervalo do trabalho, sem depender do horário da recepção.</p></div>
+<div class="pit-card"><h3>Sem conflito</h3><p>O horário é conferido de novo na confirmação, então ele é seu.</p></div>
+<div class="pit-card"><h3>Lista de espera</h3><p>Sem horário no dia que você quer? Entre na lista e seja avisado em Meus agendamentos se alguém desmarcar.</p></div>
+<div class="pit-card"><h3>Reagendar e cancelar</h3><p>Se algo mudar, você reagenda ou cancela sua consulta sem precisar ligar.</p></div>
+<div class="pit-card"><h3>Seus dados protegidos</h3><p>Guardamos só o necessário para agendar, com senha protegida e cadastro de acordo com a LGPD.</p></div>
+<div class="pit-card"><h3>Funciona no celular</h3><p>Use no computador ou no celular, com tema claro ou escuro.</p></div>
+</div>
+</section>
+
+<!-- Perguntas frequentes. -->
+<section class="pit-sec" id="duvidas">
+<h2>Dúvidas comuns</h2>
+<details class="pit-duvida"><summary>Preciso pagar para usar?</summary><p>Não. O AgendaFácil é gratuito para o paciente. Os valores da consulta são combinados com a clínica.</p></details>
+<details class="pit-duvida"><summary>O sistema guarda meu histórico médico?</summary><p>Não. Guardamos apenas os dados necessários para agendar. Nada de dados clínicos.</p></details>
+<details class="pit-duvida"><summary>E se eu esquecer minha senha?</summary><p>Na tela de entrada há a opção de recuperar a senha pelo e-mail.</p></details>
+<details class="pit-duvida"><summary>Minha clínica não aparece. E agora?</summary><p>Sugira o AgendaFácil para ela. A clínica pode se cadastrar e começar a receber agendamentos.</p></details>
+</section>
+
+<!-- Chamada final. -->
+<section class="texto-card pit-final">
+<h2>Pronto para agendar?</h2>
+<p>Crie sua conta e marque sua próxima consulta em poucos toques.</p>
+<p class="pit-acoes"><a class="btn pilula" href="cadastro.html">Criar minha conta</a></p>
+</section>
+</main>
+<!-- Quadro das mensagens flutuantes (o main.js escreve aqui). -->
+<div id="aviso" role="status" aria-live="polite"></div>
+<!-- API falsa (só é usada quando USE_MOCK = true em api.js). -->
+<script src="../js/mock.js?v=22"></script>
+<!-- Comunicação com a API (servidor PHP). -->
+<script src="../js/api.js?v=22"></script>
+<!-- Lógica da tela. -->
+<script src="../js/main.js?v=22"></script>
+<script src="../js/tema3.js?v=22"></script>
+</body>
+</html>
