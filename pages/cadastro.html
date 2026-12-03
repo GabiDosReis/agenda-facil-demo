@@ -9,9 +9,16 @@
 <!-- Título que aparece na aba do navegador. -->
 <!-- Ícone da aba do navegador. -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
+<!-- PWA: manifesto, cor da barra do navegador e ícone para a tela inicial (iPhone). -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1D5FCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AgendaFácil">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <title>Criar conta · AgendaFácil</title>
 <!-- Liga o arquivo de estilos (cores e layout). -->
-<link rel="stylesheet" href="../css/style.css?v=15">
+<link rel="stylesheet" href="../css/style.css?v=22">
+<link rel="stylesheet" href="../css/tema3.css?v=24">
 </head>
 <!-- data-page diz ao main.js qual tela é esta. -->
 <body data-page="cadastro">
@@ -28,8 +35,6 @@
 <form id="form" class="card" novalidate>
 <!-- Nome completo. -->
 <label for="nome">Nome completo</label><input id="nome" autocomplete="name" required>
-<!-- CPF (inputmode=numeric abre o teclado numérico no celular). -->
-<label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" required>
 <!-- Telefone (type=tel). -->
 <label for="tel">Telefone</label><input id="tel" type="tel" autocomplete="tel" required>
 <!-- E-mail. -->
@@ -39,7 +44,7 @@
 <!-- Confirmação da senha. -->
 <label for="senha2">Confirmar senha</label><input id="senha2" type="password" autocomplete="new-password" required>
 <!-- Caixa de aceite da política de privacidade (LGPD). -->
-<label class="check" style="margin-top:1rem"><input id="lgpd" type="checkbox">Li e aceito a <a href="privacidade.html">política de privacidade</a>. Seus dados são usados somente para gerenciar seus agendamentos (LGPD).</label>
+<label class="check" style="margin-top:1rem"><input id="lgpd" type="checkbox">Li e aceito a <a href="privacidade.html">política de privacidade</a>. Autorizo o uso dos meus dados para gerenciar meus agendamentos e enviar lembretes de consulta (LGPD).</label>
 <!-- Espaço para a mensagem de erro. -->
 <p id="erro" class="erro" role="alert"></p>
 <!-- Botão que envia o formulário. -->
@@ -50,10 +55,13 @@
 <!-- Quadro das mensagens flutuantes (o main.js escreve aqui). -->
 <div id="aviso" role="status" aria-live="polite"></div>
 <!-- API falsa (só é usada quando USE_MOCK = true em api.js). -->
-<script src="../js/mock.js?v=15"></script>
+<script src="../js/mock.js?v=22"></script>
 <!-- Comunicação com a API (servidor PHP). -->
-<script src="../js/api.js?v=15"></script>
+<script src="../js/api.js?v=22"></script>
 <!-- Lógica da tela. -->
-<script src="../js/main.js?v=15"></script>
+<script src="../js/main.js?v=22"></script>
+<script src="../js/tema3.js?v=22"></script>
+<!-- PWA: service worker e botão de instalar. -->
+<script src="../js/pwa.js?v=2"></script>
 </body>
 </html>

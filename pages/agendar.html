@@ -9,9 +9,16 @@
 <!-- Título que aparece na aba do navegador. -->
 <!-- Ícone da aba do navegador. -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
+<!-- PWA: manifesto, cor da barra do navegador e ícone para a tela inicial (iPhone). -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1D5FCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AgendaFácil">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <title>Agendar consulta · AgendaFácil</title>
 <!-- Liga o arquivo de estilos (cores e layout). -->
-<link rel="stylesheet" href="../css/style.css?v=15">
+<link rel="stylesheet" href="../css/style.css?v=22">
+<link rel="stylesheet" href="../css/tema3.css?v=24">
 </head>
 <!-- data-page diz ao main.js qual tela é esta. -->
 <body data-page="agendar">
@@ -48,10 +55,13 @@
 <!-- Quadro das mensagens flutuantes (o main.js escreve aqui). -->
 <div id="aviso" role="status" aria-live="polite"></div>
 <!-- API falsa (só é usada quando USE_MOCK = true em api.js). -->
-<script src="../js/mock.js?v=15"></script>
+<script src="../js/mock.js?v=22"></script>
 <!-- Comunicação com a API (servidor PHP). -->
-<script src="../js/api.js?v=15"></script>
+<script src="../js/api.js?v=22"></script>
 <!-- Lógica da tela. -->
-<script src="../js/main.js?v=15"></script>
+<script src="../js/main.js?v=22"></script>
+<script src="../js/tema3.js?v=22"></script>
+<!-- PWA: service worker e botão de instalar. -->
+<script src="../js/pwa.js?v=2"></script>
 </body>
 </html>
