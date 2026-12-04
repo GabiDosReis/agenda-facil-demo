@@ -1,0 +1,3 @@
+Latin Modern Mono (LMMono.woff) — subconjunto da fonte Latin Modern (lmmono10-regular).
+Licença: GUST Font License (GFL), uma licença livre que permite uso, cópia e redistribuição, inclusive comercial.
+Texto completo: https://www.gust.org.pl/projects/e-foundry/latin-modern

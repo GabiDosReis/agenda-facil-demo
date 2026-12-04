@@ -4,14 +4,23 @@
 <head>
 <!-- Codificação dos caracteres (os acentos funcionam). -->
 <meta charset="utf-8">
+<!-- Aplica o tema claro/escuro ANTES de a página aparecer (evita piscar). -->
+<script>try{var t=localStorage.getItem("af_tema");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="escuro";if(t)document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>
 <!-- Faz a página se ajustar à largura do celular. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Título que aparece na aba do navegador. -->
 <!-- Ícone da aba do navegador. -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
+<!-- PWA: manifesto, cor da barra do navegador e ícone para a tela inicial (iPhone). -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1D5FCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AgendaFácil">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <title>Política de privacidade · AgendaFácil</title>
 <!-- Liga o arquivo de estilos (cores e layout). -->
-<link rel="stylesheet" href="../css/style.css?v=15">
+<link rel="stylesheet" href="../css/style.css?v=24">
+<link rel="stylesheet" href="../css/tema3.css?v=25">
 </head>
 <!-- data-page diz ao main.js qual tela é esta. -->
 <body data-page="privacidade">
@@ -19,23 +28,121 @@
 <header class="topo" id="topo"></header>
 <!-- Conteúdo principal da página. -->
 <main>
-<!-- Texto limitado em largura para facilitar a leitura. -->
-<div style="max-width:70ch;margin:1rem auto"><h1>Política de privacidade</h1>
-<p class="msg">Texto de exemplo para o projeto. Revise antes de usar em produção.</p>
-<!-- Política de privacidade (texto de exemplo): dados coletados, finalidade, lembretes, quem vê e direitos do titular (LGPD). -->
-<h2>Quais dados coletamos</h2><p>Nome, CPF, telefone, e-mail e os dados dos seus agendamentos (profissional, tipo de consulta, data, horário e convênio). Não coletamos informações clínicas.</p>
-<h2>Para que usamos</h2><p>Apenas para identificar você, realizar e gerenciar agendamentos e permitir que a clínica entre em contato sobre a consulta.</p>
-<h2>Lembretes de consulta</h2><p>Podemos enviar um lembrete por WhatsApp antes da consulta, com um link para confirmar ou cancelar. Usamos seu telefone somente para isso.</p>
-<h2>Quem vê seus dados</h2><p>A clínica em que você agenda. Nenhuma outra clínica tem acesso.</p>
-<h2>Seus direitos</h2><p>Conforme a LGPD, você pode pedir acesso, correção ou exclusão dos seus dados à clínica.</p></div>
+<!-- Política de privacidade completa (LGPD): papéis, dados, bases legais, direitos, segurança e contato. -->
+<div style="max-width:76ch;margin:1rem auto" class="politica">
+<h1>Política de privacidade</h1>
+<!-- Aviso de revisão: remova depois que um advogado revisar o texto e os campos [entre colchetes] forem preenchidos. -->
+<p class="msg"><b>Versão 2.0 · atualizada em 03/12/2026.</b> Modelo elaborado para o projeto AgendaFácil. Os campos <b>[entre colchetes]</b> precisam ser preenchidos e o texto deve ser revisado por profissional de direito antes do uso comercial.</p>
+
+<!-- Índice com links para cada parte. -->
+<nav aria-label="Índice da política" class="card"><b>Nesta página</b>
+<ol>
+<li><a href="#quem">Quem somos e a quem esta política se aplica</a></li>
+<li><a href="#papeis">Quem é responsável pelos seus dados</a></li>
+<li><a href="#dados">Quais dados tratamos</a></li>
+<li><a href="#finalidades">Para que usamos e em qual base legal</a></li>
+<li><a href="#lembretes">Lembretes e comunicações</a></li>
+<li><a href="#compartilhamento">Com quem compartilhamos</a></li>
+<li><a href="#armazenamento">Armazenamento no navegador (cookies)</a></li>
+<li><a href="#guarda">Por quanto tempo guardamos</a></li>
+<li><a href="#seguranca">Como protegemos seus dados</a></li>
+<li><a href="#direitos">Seus direitos e como exercê-los</a></li>
+<li><a href="#menores">Crianças e adolescentes</a></li>
+<li><a href="#clinicas">Responsabilidades das clínicas</a></li>
+<li><a href="#incidentes">Incidentes de segurança</a></li>
+<li><a href="#mudancas">Mudanças nesta política</a></li>
+<li><a href="#contato">Contato e reclamações</a></li>
+</ol></nav>
+
+<h2 id="quem">1. Quem somos e a quem esta política se aplica</h2>
+<p>O AgendaFácil é um sistema online de agendamento de consultas, mantido por <b>[razão social ou nome do responsável]</b>, CNPJ/CPF <b>[número]</b>, com sede em <b>[endereço completo]</b>. Esta política explica como tratamos dados pessoais de <b>pacientes</b> (quem agenda consultas) e de <b>clínicas e seus administradores</b> (quem usa o painel), em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD), o Marco Civil da Internet (Lei nº 12.965/2014) e o Código de Defesa do Consumidor, no que couber.</p>
+
+<h2 id="papeis">2. Quem é responsável pelos seus dados</h2>
+<p>A LGPD distingue o <b>controlador</b> (quem decide para que os dados são usados) do <b>operador</b> (quem trata os dados em nome do controlador). No AgendaFácil:</p>
+<ul>
+<li><b>A clínica onde você agenda</b> é a controladora dos dados dos seus agendamentos (quem é você, quando e com quem foi a consulta), pois é ela quem presta o atendimento. O AgendaFácil atua como <b>operador</b>: guarda e organiza esses dados em nome da clínica e segundo as regras desta política.</li>
+<li><b>O AgendaFácil</b> é controlador dos dados necessários para criar e manter sua conta, garantir a segurança do sistema, prevenir fraudes, cumprir obrigações legais e comunicar mudanças no serviço.</li>
+</ul>
+
+<h2 id="dados">3. Quais dados tratamos</h2>
+<p><b>Do paciente:</b> nome, telefone, e-mail, senha (guardada apenas de forma criptografada, nunca em texto aberto), data e hora do aceite desta política e dados dos agendamentos: clínica, profissional, especialidade, tipo de consulta, data, horário, convênio informado, situação (agendada, confirmada, concluída, faltou ou cancelada) e pedidos de lista de espera. <b>Não pedimos CPF, endereço residencial, prontuário, diagnóstico, exames ou qualquer informação clínica.</b></p>
+<p><b>Da clínica e de seus administradores:</b> nome da clínica, CNPJ, telefone, endereço, descrição pública, unidades, profissionais (nome, especialidade, registro profissional e horários de atendimento), valores das consultas e os dados de login do administrador (nome, e-mail, telefone e senha criptografada).</p>
+<p><b>Dados técnicos de segurança:</b> identificador de sessão de login (guardado de forma não reversível), tentativas de login malsucedidas por e-mail (para bloquear ataques) e registros de erros do servidor. A hospedagem pode registrar também o endereço IP e a data e hora dos acessos, como exigem as boas práticas e o art. 15 do Marco Civil da Internet.</p>
+<p><b>Dado sensível:</b> a LGPD considera dado pessoal sensível o dado sobre saúde. Embora não coletemos informações clínicas, saber que uma pessoa tem consulta com determinada especialidade pode revelar algo sobre a saúde dela. Por isso tratamos todos os dados de agendamento com cuidado reforçado, restringimos o acesso à clínica envolvida e não os usamos para publicidade.</p>
+
+<h2 id="finalidades">4. Para que usamos e em qual base legal</h2>
+<div class="tabela"><table>
+<thead><tr><th>Finalidade</th><th>Base legal (LGPD)</th></tr></thead>
+<tbody>
+<tr><td>Criar e manter sua conta; permitir marcar, remarcar e cancelar consultas</td><td>Execução de contrato ou de procedimentos preliminares a pedido do titular (art. 7º, V)</td></tr>
+<tr><td>Permitir que a clínica identifique você e se comunique sobre a consulta</td><td>Execução de contrato (art. 7º, V) e, quando se tratar de dado de saúde, tutela da saúde por serviço de saúde ou consentimento específico (art. 11)</td></tr>
+<tr><td>Enviar lembretes de consulta e avisos de vaga liberada</td><td>Execução de contrato (art. 7º, V)</td></tr>
+<tr><td>Segurança, prevenção a fraudes e bloqueio de tentativas de invasão</td><td>Legítimo interesse (art. 7º, IX) e prevenção à fraude e à segurança do titular (art. 11, II, g, quando aplicável)</td></tr>
+<tr><td>Cumprir obrigações legais, como guarda de registros de acesso</td><td>Cumprimento de obrigação legal ou regulatória (art. 7º, II)</td></tr>
+<tr><td>Exercício regular de direitos, inclusive em processos</td><td>Art. 7º, VI</td></tr>
+<tr><td>Aceite desta política no cadastro</td><td>Consentimento (art. 7º, I) apenas para o que depender dele; você pode revogá-lo a qualquer momento</td></tr>
+</tbody></table></div>
+<p>Não vendemos nem alugamos dados pessoais e não os usamos para publicidade de terceiros nem para decisões automatizadas que afetem você.</p>
+
+<h2 id="lembretes">5. Lembretes e comunicações</h2>
+<p>Podemos enviar lembretes antes da consulta, por <b>link</b>, <b>e-mail</b> ou <b>WhatsApp</b>, conforme o canal ativado pela clínica. A mensagem traz um link para confirmar, remarcar ou cancelar. Usamos seu telefone e e-mail somente para isso, para avisos de vaga liberada, recuperação de senha e comunicados essenciais sobre o serviço. Se não quiser mais receber lembretes, avise a clínica ou o nosso canal de contato.</p>
+
+<h2 id="compartilhamento">6. Com quem compartilhamos</h2>
+<ul>
+<li><b>A clínica onde você agenda:</b> vê seus dados de contato e seus agendamentos naquela clínica. <b>Nenhuma outra clínica tem acesso.</b></li>
+<li><b>Prestadores de serviço (operadores) que nos ajudam a manter o sistema:</b> hospedagem e banco de dados <b>[nome da hospedagem]</b>; envio de e-mail <b>[nome do serviço]</b>; e, se a clínica ativar, a API de mensagens do WhatsApp (Meta Platforms). Eles só podem usar os dados para prestar o serviço contratado.</li>
+<li><b>Autoridades públicas:</b> quando houver ordem judicial ou exigência legal.</li>
+<li><b>Página pública da clínica:</b> a clínica pode divulgar nome, endereço, telefone, descrição, unidades e nomes e especialidades dos profissionais. Nenhum dado de paciente aparece nela.</li>
+</ul>
+<p><b>Transferência internacional:</b> se algum prestador armazenar dados fora do Brasil, isso será feito com as garantias previstas nos arts. 33 a 36 da LGPD. <b>[Confirme onde fica o servidor da hospedagem e atualize este parágrafo.]</b></p>
+
+<h2 id="armazenamento">7. Armazenamento no navegador (cookies)</h2>
+<p>O AgendaFácil <b>não usa cookies de publicidade nem ferramentas de rastreamento de terceiros</b>. Usamos apenas o armazenamento do seu navegador (sessionStorage e localStorage) para o funcionamento do site: manter você logado enquanto a aba está aberta, lembrar o tema claro ou escuro, lembrar a clínica escolhida e registrar quais avisos do sino você já viu. Você pode apagar esses dados nas configurações do navegador; isso pode desconectar você.</p>
+
+<h2 id="guarda">8. Por quanto tempo guardamos</h2>
+<ul>
+<li><b>Conta e agendamentos:</b> enquanto a conta estiver ativa e pelo tempo necessário para a clínica cumprir suas obrigações e defender seus direitos. Ao pedir a exclusão, apagamos ou anonimizamos os dados, exceto os que precisarmos guardar por lei ou para defesa em processo.</li>
+<li><b>Sessões de login:</b> expiram automaticamente em poucas horas.</li>
+<li><b>Links de recuperação de senha:</b> valem por tempo limitado e depois perdem a validade.</li>
+<li><b>Registros de acesso à aplicação:</b> por no mínimo 6 meses, conforme o Marco Civil da Internet. <b>[Ajuste se a hospedagem guardar por prazo diferente.]</b></li>
+<li><b>Cópias de segurança (backup):</b> dados apagados podem permanecer em backups por até <b>[30]</b> dias antes de serem eliminados.</li>
+</ul>
+
+<h2 id="seguranca">9. Como protegemos seus dados</h2>
+<p>Adotamos medidas técnicas e administrativas compatíveis com o risco, entre elas: senhas guardadas com criptografia de via única (hash); conexão protegida por HTTPS; limite de tentativas de login e bloqueio temporário; sessões que expiram; separação dos dados entre clínicas (cada clínica enxerga só os seus); validação de tudo o que entra no sistema; e acesso interno restrito a quem precisa. Nenhum sistema é totalmente imune a falhas, e por isso também mantemos um procedimento para tratar incidentes (item 13). <b>Proteja também a sua parte:</b> use uma senha forte e única, não a compartilhe e saia da conta em computadores de uso comum.</p>
+
+<h2 id="direitos">10. Seus direitos e como exercê-los</h2>
+<p>Conforme o art. 18 da LGPD, você pode, a qualquer momento e mediante solicitação: <b>confirmar</b> que tratamos seus dados; <b>acessar</b> seus dados; <b>corrigir</b> dados incompletos ou desatualizados; pedir <b>anonimização, bloqueio ou eliminação</b> de dados desnecessários ou tratados em desconformidade; pedir a <b>portabilidade</b>; pedir a <b>eliminação</b> dos dados tratados com base no consentimento; saber com <b>quem compartilhamos</b> seus dados; saber das <b>consequências de não consentir</b>; <b>revogar o consentimento</b>; e <b>peticionar à ANPD</b>.</p>
+<p><b>Como pedir:</b> envie e-mail para <b>[e-mail do encarregado]</b> informando o e-mail da sua conta. Podemos pedir informações para confirmar sua identidade, para evitar que outra pessoa acesse seus dados. Respondemos em até <b>15 dias</b>, como prevê a LGPD. Se o pedido envolver dados que a clínica controla (por exemplo, o histórico de consultas), poderemos encaminhá-lo a ela. Algumas exclusões podem não ser possíveis quando a lei exigir a guarda dos dados; nesse caso explicaremos o motivo.</p>
+
+<h2 id="menores">11. Crianças e adolescentes</h2>
+<p>O cadastro é destinado a maiores de 18 anos. Para agendar consulta de criança ou adolescente, o cadastro deve ser feito por um dos pais ou pelo responsável legal, que responde pelas informações, nos termos do art. 14 da LGPD. Se perceber que dados de um menor foram cadastrados sem autorização, avise-nos para que possamos removê-los.</p>
+
+<h2 id="clinicas">12. Responsabilidades das clínicas</h2>
+<p>A clínica que usa o AgendaFácil se compromete a: usar os dados dos pacientes apenas para o atendimento e o contato sobre a consulta; informar ao paciente, nos seus próprios canais, como trata os dados; manter sigilo e dar acesso somente a pessoas autorizadas; proteger as senhas do painel; <b>cuidar das planilhas (CSV) exportadas</b>, que contêm nome e telefone de pacientes, guardando-as em local seguro e apagando-as quando não forem mais necessárias; e atender aos pedidos dos titulares dentro do prazo legal. A clínica também deve respeitar o sigilo profissional e as normas dos conselhos de classe aplicáveis aos seus profissionais.</p>
+
+<h2 id="incidentes">13. Incidentes de segurança</h2>
+<p>Se ocorrer um incidente que possa causar risco ou dano relevante aos titulares, comunicaremos a clínica afetada, os titulares e a Autoridade Nacional de Proteção de Dados (ANPD) em prazo razoável, descrevendo a natureza dos dados, os riscos e as medidas adotadas, como exige o art. 48 da LGPD.</p>
+
+<h2 id="mudancas">14. Mudanças nesta política</h2>
+<p>Podemos atualizar este texto para refletir mudanças no sistema ou na lei. A data e a versão aparecem no topo. Quando a mudança for relevante, avisaremos no site ou por e-mail e, se necessário, pediremos um novo aceite.</p>
+
+<h2 id="contato">15. Contato e reclamações</h2>
+<p><b>Encarregado pelo tratamento de dados (DPO):</b> <b>[nome]</b>, e-mail <b>[e-mail do encarregado]</b>, telefone <b>[telefone]</b>.<br>
+Se não ficar satisfeito com a nossa resposta, você pode registrar reclamação na Autoridade Nacional de Proteção de Dados (<a href="https://www.gov.br/anpd" rel="noopener">gov.br/anpd</a>) e procurar os órgãos de defesa do consumidor.<br>
+<b>Foro:</b> fica eleito o foro da comarca de <b>[cidade/UF]</b>, ressalvado o foro do domicílio do consumidor quando a lei assim determinar.</p>
+</div>
 </main>
 <!-- Quadro das mensagens flutuantes (o main.js escreve aqui). -->
 <div id="aviso" role="status" aria-live="polite"></div>
 <!-- API falsa (só é usada quando USE_MOCK = true em api.js). -->
-<script src="../js/mock.js?v=15"></script>
+<script src="../js/mock.js?v=24"></script>
 <!-- Comunicação com a API (servidor PHP). -->
-<script src="../js/api.js?v=15"></script>
+<script src="../js/api.js?v=24"></script>
 <!-- Lógica da tela. -->
-<script src="../js/main.js?v=15"></script>
+<script src="../js/main.js?v=24"></script>
+<script src="../js/tema3.js?v=24"></script>
+<!-- PWA: service worker e botão de instalar. -->
+<script src="../js/pwa.js?v=2"></script>
 </body>
 </html>
