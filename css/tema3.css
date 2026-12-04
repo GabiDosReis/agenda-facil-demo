@@ -1,0 +1,155 @@
+/* PRÉVIA 4 — camada de personalidade por cima da interface atual (nada de layout muda).
+   Fundo creme, linhas finas e círculos ao fundo, rótulos em fonte mono, gradientes só em destaques. */
+@font-face{font-family:"LMMono";src:url("../fonts/LMMono.woff") format("woff");font-weight:400;font-display:swap}
+:root{--creme:#FFFFFF;--creme-2:#F3F8FF;--teal:#14B8A6;--grad:linear-gradient(135deg,#3C8DFF 0%,#1D5FCC 55%,#143F9E 100%);--grad-texto:linear-gradient(90deg,#1D5FCC,#14B8A6);--linha:rgba(29,95,204,.20);--mono:"LMMono","Courier New",ui-monospace,monospace}
+:root[data-tema="escuro"]{--creme:#0E1626;--creme-2:#111C30;--linha:rgba(125,177,255,.22)}
+body{background:var(--creme);position:relative}
+/* Barra do topo: tom quente com uma linha fina embaixo */
+.topo{background:linear-gradient(180deg,#D9E9FF,#EEF5FF);border-bottom:1px solid var(--linha)}
+:root[data-tema="escuro"] .topo{background:var(--azul-fundo)}
+.pilulas{background:var(--creme-2);border:1px solid var(--linha)}
+:root[data-tema="escuro"] .pilulas{background:var(--azul-fundo)}
+/* Rótulos pequenos em mono */
+.badge,th,.horario,.mock-horas span,.mock-linha small,.mock-topo span,.cal-sem,.cal-n,.cal-leg,.kpi-t,.chip,.sino-n,.pit-num,.t3-rot{font-family:var(--mono);letter-spacing:.02em}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
+.kpi-v{font-family:"Fraunces",Georgia,serif}
+.t3-rot{display:inline-block;font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;color:var(--azul-escuro);margin-bottom:.7rem}
+.t3-rot::before{content:"";display:inline-block;width:28px;height:1px;background:currentColor;vertical-align:middle;margin-right:.6rem}
+/* Gradientes só em acentos */
+.btn:not(.sec){background:linear-gradient(135deg,#3C8DFF 0%,#1D5FCC 60%,#174ea8 100%);border-color:#174ea8;transition:transform .25s,box-shadow .25s,filter .25s}
+.btn:not(.sec):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(29,95,204,.28);filter:saturate(1.1)}
+.btn.sec{transition:transform .25s,background .25s}.btn.sec:hover{transform:translateY(-2px)}
+.t3-grad{background:linear-gradient(90deg,#1D5FCC,#14B8A6,#3C8DFF,#1D5FCC);background-size:300% 100%;animation:t3-desliza 9s ease-in-out infinite;padding-right:.12em;-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+:root[data-tema="escuro"] .t3-grad{background:linear-gradient(100deg,#7DB1FF,#4C93FF);-webkit-background-clip:text;background-clip:text}
+.texto-card{background:linear-gradient(160deg,var(--azul-fundo) 0%,#EAF2FF 100%);position:relative;overflow:hidden}
+:root[data-tema="escuro"] .texto-card{background:linear-gradient(160deg,#14223A,#192B48)}
+.texto-card::after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;border:1px solid var(--linha);box-shadow:0 0 0 14px rgba(255,255,255,.0),inset 0 0 0 14px rgba(29,95,204,.04);pointer-events:none}
+.card{border-color:var(--linha)}
+.card,.texto-card,.quadrado{transition:transform .35s,box-shadow .35s}
+.linha-img:hover .quadrado{transform:rotate(-3deg) scale(1.03)}
+.quadrado{position:relative;overflow:hidden}
+.quadrado::before{content:"";position:absolute;inset:12%;border:1px solid rgba(31,41,51,.28);border-radius:50%;animation:t3-gira 40s linear infinite;border-style:dashed}
+.q1,.q2{background-image:radial-gradient(circle at 25% 20%,rgba(255,255,255,.45),transparent 55%)}
+.pit-num{border:1px solid var(--azul-escuro);background:transparent;color:var(--azul-escuro)}
+/* ARTE DE FUNDO: linhas finas e círculos (fica atrás de tudo, fixa na tela) */
+.t3-arte{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.t3-arte svg{position:absolute;width:100%;height:100%;fill:none;stroke:var(--linha);stroke-width:1;vector-effect:non-scaling-stroke}
+.t3-arte svg *{vector-effect:non-scaling-stroke}
+.t3-arte .gira{transform-origin:center;transform-box:fill-box;animation:t3-gira 120s linear infinite}
+.t3-arte .gira2{animation-duration:200s;animation-direction:reverse}
+.t3-arte .traco{stroke-dasharray:1400;stroke-dashoffset:1400;animation:t3-desenha 5s ease-out .3s forwards}
+.t3-arte .flutua{animation:t3-flutua 14s ease-in-out infinite alternate}
+.t3-arte .glow{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5}
+.t3-arte .g1{width:420px;height:420px;right:-120px;top:-100px;background:radial-gradient(circle,#BFD8FF,transparent 70%)}
+.t3-arte .g2{width:380px;height:380px;left:-140px;bottom:-120px;background:radial-gradient(circle,#DCEBFF,transparent 70%)}
+:root[data-tema="escuro"] .t3-arte .glow{opacity:.18}
+main,footer.rodape{position:relative;z-index:1}
+/* O topo (que contém a barra inferior do celular, o menu e o sino) fica acima do conteúdo */
+header.topo{position:relative;z-index:50}
+/* Telas de trabalho (painel, formulários, tabelas): arte bem mais discreta, só nas bordas */
+body[data-page="painel"] .t3-arte,body[data-page="meus"] .t3-arte,body[data-page="agendar"] .t3-arte{opacity:.35}
+@keyframes t3-gira{to{transform:rotate(360deg)}}
+@keyframes t3-desenha{to{stroke-dashoffset:0}}
+@keyframes t3-flutua{from{transform:translateY(0)}to{transform:translateY(-18px)}}
+@media (max-width:700px){.t3-arte .g1{width:260px;height:260px}.t3-arte .g2{display:none}}
+@media (prefers-reduced-motion:reduce){.t3-arte .gira,.t3-arte .flutua,.quadrado::before{animation:none}}
+
+/* Gradientes da prévia anterior que você gostou: logo, sublinhado do menu, cabeçalho do mockup e anéis atrás da vitrine */
+.topo .marca{background:var(--grad);box-shadow:0 6px 16px rgba(29,95,204,.3);transition:transform .25s,box-shadow .25s}
+.topo .marca:hover{transform:translateY(-1px) rotate(-.6deg);box-shadow:0 10px 28px rgba(29,95,204,.28)}
+.topo a.link{border-bottom:0;position:relative}
+.topo a.link::after{content:"";position:absolute;left:0;bottom:-2px;height:3px;width:0;border-radius:3px;background:var(--grad-texto);transition:width .3s}
+.topo a.link:hover::after,.topo a.link[aria-current=page]::after{width:100%}
+.mock-topo{background:var(--grad);color:#fff;margin:-1.1rem -1.2rem .7rem;padding:.8rem 1.2rem;border-radius:18px 18px 0 0}
+.mock-topo span{color:rgba(255,255,255,.85)}
+.vitrine{position:relative}
+.vitrine::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(60,141,255,.18) 0 24%,transparent 24.5%);box-shadow:0 0 0 38px rgba(60,141,255,.09),0 0 0 80px rgba(60,141,255,.06),0 0 0 126px rgba(60,141,255,.04);animation:t3-respira 7s ease-in-out infinite}
+.tabs button[aria-selected=true]{border-bottom-color:transparent;position:relative}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:.75rem;right:.75rem;bottom:-2px;height:4px;border-radius:4px;background:var(--grad-texto)}
+@keyframes t3-desliza{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@keyframes t3-respira{50%{transform:scale(1.05)}}
+@media(max-width:700px){.vitrine::before{width:300px;height:300px;margin:-150px 0 0 -150px}}
+@media (prefers-reduced-motion:reduce){.vitrine::before,.t3-grad{animation:none}}
+
+/* ===== PRÉVIA 5: menos brilho e efeito, mais forma e caráter. Os elementos funcionais (mini-tela, calendário, botões) são os protagonistas. ===== */
+/* Botões: cor firme, só um leve degradê; sem brilho nem filtro */
+.btn:not(.sec){background:linear-gradient(180deg,#2B6CD9,#1D5FCC);border-color:#174ea8;box-shadow:0 2px 0 #174ea8}
+.btn:not(.sec):hover{transform:translateY(-1px);box-shadow:0 3px 0 #174ea8;filter:none}
+.btn:not(.sec):active{transform:translateY(1px);box-shadow:0 0 0 #174ea8}
+.btn.sec:hover{transform:translateY(-1px)}
+/* Topo e logo chapados (sem sombra azul nem degradê forte) */
+.topo{background:#EAF3FF}
+.topo .marca{background:var(--botao);box-shadow:none}
+.topo .marca:hover{box-shadow:none;transform:none}
+/* Palavra de destaque: degradê curto e parado */
+.t3-grad{background:linear-gradient(90deg,#1D5FCC,#1A9DB8);background-size:100% 100%;animation:none;-webkit-background-clip:text;background-clip:text}
+:root[data-tema="escuro"] .t3-grad{background-image:linear-gradient(90deg,#7DB1FF,#5CC8D9)}
+/* Fundo: só uma luz azul discreta */
+.t3-arte .glow{opacity:.3}.t3-arte .g2{display:none}
+/* Mini-tela do hero: borda forte e sombra "carimbo" em vez de brilho */
+.mock{border:2px solid var(--azul-escuro);box-shadow:8px 8px 0 var(--azul-claro);border-radius:18px}
+.mock:hover{transform:translate(-2px,-2px);box-shadow:10px 10px 0 var(--azul-claro)}
+.mock-topo{background:var(--azul-escuro);color:#fff;border-radius:15px 15px 0 0}
+:root[data-tema="escuro"] .mock-topo{background:#1D5FCC}
+.vitrine::before{box-shadow:0 0 0 46px rgba(60,141,255,.06);animation:none;background:none}
+/* Chips: retangulares, levemente inclinados, sem flutuar */
+.chip{border-radius:10px;border:1.5px solid var(--azul-escuro);box-shadow:3px 3px 0 var(--azul-claro);animation:sobe .7s ease both}
+.chip.c1{transform:rotate(2deg)}.chip.c2{transform:rotate(-2deg)}.chip.c3{transform:rotate(1.5deg)}
+/* Anotação à mão */
+.t5-nota{position:absolute;left:-2.2rem;top:-.6rem;color:var(--azul-escuro);font-family:var(--mono);font-size:.85rem;display:flex;flex-direction:column;align-items:flex-start;transform:rotate(-6deg);pointer-events:none}
+.t5-nota svg{margin-left:1.2rem;margin-top:-2px}
+.t5-fatos{list-style:none;padding:0;margin:1.4rem 0 0;display:flex;gap:.5rem 1.2rem;flex-wrap:wrap;font-family:var(--mono);font-size:.82rem;color:var(--texto-suave)}
+.t5-fatos li::before{content:"";display:inline-block;width:7px;height:7px;border:1.5px solid var(--azul-escuro);border-radius:50%;margin-right:.45rem}
+/* Cartões de texto: cor chapada e um formato diferente para cada seção */
+.texto-card{background:var(--azul-fundo);overflow:visible}
+.texto-card::after{display:none}
+:root[data-tema="escuro"] .texto-card{background:var(--azul-fundo)}
+.texto-card.f0{border-radius:28px 28px 28px 6px}
+.texto-card.f1{border-radius:28px 28px 28px 6px}
+.texto-card.f2{background:var(--branco);border:1.5px solid var(--azul-escuro);border-radius:6px 28px 6px 28px;box-shadow:6px 6px 0 var(--azul-claro)}
+.texto-card.f3{border-radius:6px 30px 30px 6px;border-left:6px solid var(--azul-escuro)}
+.texto-card.f4{background:#173C80;color:#fff;border-radius:30px 30px 6px 30px}
+.texto-card.f4 h2,.texto-card.f4 p,.texto-card.f4 .t3-rot{color:#fff}
+.texto-card.f4 .btn{background:#fff;color:#173C80;border-color:#fff;box-shadow:0 2px 0 #7DB1FF}
+/* Quadrados de ícone: formatos diferentes, cor chapada e contorno deslocado */
+.quadrado{overflow:visible;background-image:none;border-radius:24px}
+.quadrado::before{inset:0;border:1.5px solid var(--azul-escuro);border-style:solid;border-radius:inherit;animation:none;transform:translate(10px,10px);z-index:-1;transition:transform .3s}
+.linha-img:hover .quadrado{transform:none}
+.linha-img:hover .quadrado::before{transform:translate(14px,14px)}
+.quadrado.fq1{border-radius:50%}
+.quadrado.fq2{border-radius:999px 999px 20px 20px}
+.quadrado.fq3{border-radius:24px 24px 24px 100px}
+.quadrado.fq4{border-radius:100px 24px 24px 24px}
+.quadrado{z-index:0}
+/* Passos: formatos e cores alternados */
+.home-passo{border-radius:20px 20px 4px 20px;transition:transform .25s}
+.home-passo:nth-child(2){background:var(--branco);border:1.5px solid var(--azul-escuro);border-radius:4px 20px 20px 20px}
+.home-passo:nth-child(3){background:var(--azul-claro);border-radius:20px 4px 20px 20px}
+:root[data-tema="escuro"] .home-passo:nth-child(3){background:#1C3257}
+.home-passo:hover{box-shadow:none;transform:translateY(-2px)}
+/* Calendário em destaque: vem primeiro, maior, com borda firme */
+.home-cal{grid-template-columns:1.6fr 1fr}
+.home-cal .card{order:-1;border:2px solid var(--azul-escuro);box-shadow:8px 8px 0 var(--azul-claro);border-radius:16px}
+@media(max-width:800px){.home-cal{grid-template-columns:1fr}.home-cal .card{order:0}.t5-nota{display:none}.quadrado::before{transform:translate(6px,6px)}}
+/* Faixa de atalhos mais sóbria */
+.pilulas{background:transparent;border:1.5px dashed var(--azul-claro)}
+/* Evita rolagem lateral por sombras/decorações em larguras de tablet */
+html,body{overflow-x:clip}
+
+/* ===== MODO ESCURO SEM PISCAR E TRANSIÇÕES SUAVES (camada final) ===== */
+/* O fundo e o esquema de cores já valem antes da página carregar (evita o clarão branco ao trocar de página). */
+html{background:var(--branco);color-scheme:light}
+html[data-tema="escuro"]{color-scheme:dark}
+/* O toque no celular não pisca em cinza/branco (principalmente no escuro). */
+a,button,label,summary,[role=button],.card,.opcao,.horario{-webkit-tap-highlight-color:transparent}
+/* Ao clicar na lua/sol, TUDO muda de cor junto, de forma suave (a classe é colocada só por 0,5 s). */
+html.troca-tema *,html.troca-tema *::before,html.troca-tema *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease,fill .4s ease,stroke .4s ease!important}
+/* A barra do topo ocupa seu espaço desde o início (a página não pula quando o menu é desenhado). */
+.topo:empty{min-height:67px}
+/* Troca de página com desvanecer suave (Chrome/Edge/Android); os outros navegadores ignoram. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+/* Cartões e botões respondem ao toque com a mesma suavidade que ao passar o mouse. */
+.card,.texto-card,.horario,.opcao,.cal-dia,.sino-item{transition:transform .25s ease,box-shadow .25s ease,background-color .3s ease,border-color .3s ease,color .3s ease}
+.btn{transition:transform .2s ease,box-shadow .2s ease,background-color .3s ease,border-color .3s ease,color .3s ease,filter .2s ease}
+@media (hover:none){.btn:active:not(:disabled){transform:scale(.97)}.card:active{transform:scale(.995)}}
