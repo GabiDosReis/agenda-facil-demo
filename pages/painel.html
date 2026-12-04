@@ -4,14 +4,23 @@
 <head>
 <!-- Codificação dos caracteres (os acentos funcionam). -->
 <meta charset="utf-8">
+<!-- Aplica o tema claro/escuro ANTES de a página aparecer (evita piscar). -->
+<script>try{var t=localStorage.getItem("af_tema");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="escuro";if(t)document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>
 <!-- Faz a página se ajustar à largura do celular. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Título que aparece na aba do navegador. -->
 <!-- Ícone da aba do navegador. -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
+<!-- PWA: manifesto, cor da barra do navegador e ícone para a tela inicial (iPhone). -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1D5FCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AgendaFácil">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <title>Painel da clínica · AgendaFácil</title>
 <!-- Liga o arquivo de estilos (cores e layout). -->
-<link rel="stylesheet" href="../css/style.css?v=15">
+<link rel="stylesheet" href="../css/style.css?v=24">
+<link rel="stylesheet" href="../css/tema3.css?v=26">
 </head>
 <!-- data-page diz ao main.js qual tela é esta. -->
 <body data-page="painel">
@@ -23,15 +32,16 @@
 <h1>Painel da clínica</h1>
 <!-- Linha de abas; cada botão tem data-aba com o nome da seção que abre. -->
 <div class="tabs" role="tablist" aria-label="Seções do painel">
-<button role="tab" data-aba="agenda">Agenda do dia</button><button role="tab" data-aba="profissionais">Profissionais</button><button role="tab" data-aba="tipos">Tipos de consulta</button><button role="tab" data-aba="expedientes">Expedientes</button><button role="tab" data-aba="lembretes">Lembretes</button><button role="tab" data-aba="bloqueios">Bloqueios</button><button role="tab" data-aba="espera">Lista de espera</button><button role="tab" data-aba="relatorios">Relatórios</button></div>
+<!-- Abas do painel da clínica (agenda, profissionais, tipos, expedientes, lembretes, bloqueios, espera, relatório). -->
+<button role="tab" data-aba="agenda">Agenda do dia</button><button role="tab" data-aba="profissionais">Profissionais</button><button role="tab" data-aba="tipos">Tipos de consulta</button><button role="tab" data-aba="expedientes">Expedientes</button><button role="tab" data-aba="lembretes">Lembretes</button><button role="tab" data-aba="bloqueios">Bloqueios</button><button role="tab" data-aba="espera">Lista de espera</button><button role="tab" data-aba="relatorios">Relatórios</button><button role="tab" data-aba="indicadores">Indicadores</button><button role="tab" data-aba="perfil">Perfil e plano</button></div>
 
 <!-- ABA AGENDA DO DIA: escolha da data e área onde o main.js desenha as consultas. -->
-<section data-painel="agenda"><label for="dataAgenda" style="max-width:220px">Data</label><input id="dataAgenda" type="date" style="max-width:220px;margin-bottom:1rem"><div id="agendaBox" aria-live="polite"></div></section>
+<section data-painel="agenda"><!-- Calendário do mês (o main.js desenha): clique num dia para ver a agenda dele. --><div id="calBox"></div><label for="dataAgenda" style="max-width:220px">Data</label><input id="dataAgenda" type="date" style="max-width:220px;margin-bottom:1rem"> <button type="button" class="btn sec peq" id="expAgenda">Exportar agenda do dia (CSV)</button><div id="agendaBox" aria-live="polite"></div></section>
 
 <!-- ABA PROFISSIONAIS (hidden = escondida até a aba ser escolhida). -->
 <section data-painel="profissionais" hidden>
 <!-- Tabela de profissionais, preenchida pelo main.js. -->
-<div class="card tabela"><table><thead><tr><th>Nome</th><th>Especialidade</th><th>Registro</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tbProf"></tbody></table></div>
+<div class="card tabela"><table><thead><tr><th>Nome</th><th>Especialidade</th><th>Registro</th><th>Unidade</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tbProf"></tbody></table></div>
 <!-- Formulário para cadastrar um profissional. -->
 <form id="fProf" class="card fundo"><h3>Novo profissional</h3><div class="linha">
 <!-- Nome. -->
@@ -39,24 +49,44 @@
 <!-- Especialidade. -->
 <div><label for="pEsp">Especialidade</label><select id="pEsp"></select></div>
 <!-- Registro profissional (CRM etc.). -->
-<div><label for="pReg">Registro (CRM etc.)</label><input id="pReg"></div></div>
+<div><label for="pReg">Registro (CRM etc.)</label><input id="pReg"></div>
+<!-- Unidade onde atende (opcional). -->
+<div><label for="pUni">Unidade (opcional)</label><select id="pUni"></select></div></div>
 <!-- Caixas dos tipos de consulta que ele atende (criadas pelo main.js). -->
 <p class="msg" style="margin:.8rem 0 0">Tipos de consulta que atende</p><div id="pTipos"></div>
-<button class="btn" style="margin-top:1rem">Salvar profissional</button></form></section>
+<!-- Botão que salva o profissional cadastrado. -->
+<button class="btn" style="margin-top:1rem">Salvar profissional</button></form>
+<!-- Importar vários profissionais de uma planilha CSV. -->
+<div class="card fundo" id="impBox"><h3>Importar profissionais por planilha (CSV)</h3>
+<p class="msg">Colunas: nome; especialidade; registro; unidade (a unidade é opcional). Todos os tipos de consulta atuais são ligados a cada profissional. Pacientes não são importados: cada paciente cria a própria conta, porque a senha e o aceite da LGPD são dele.</p>
+<p style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center"><button type="button" class="btn sec peq" id="impModelo">Baixar modelo</button><input id="impArq" type="file" accept=".csv,text/csv" style="max-width:320px"></p>
+<div id="impRes" aria-live="polite"></div></div></section>
 
 <!-- ABA TIPOS DE CONSULTA. -->
 <section data-painel="tipos" hidden>
 <!-- Tabela dos tipos. -->
-<div class="card tabela"><table><thead><tr><th>Nome</th><th>Duração</th><th>Retorno?</th></tr></thead><tbody id="tbTipos"></tbody></table></div>
+<div class="card tabela"><table><thead><tr><th>Nome</th><th>Duração</th><th>Retorno?</th><th>Valor</th></tr></thead><tbody id="tbTipos"></tbody></table></div>
 <!-- Formulário para criar um tipo de consulta. -->
 <form id="fTipo" class="card fundo"><h3>Novo tipo de consulta</h3><div class="linha">
 <!-- Nome do tipo. -->
 <div><label for="tNome">Nome</label><input id="tNome" required></div>
 <!-- Duração em minutos. -->
-<div><label for="tDur">Duração (minutos)</label><input id="tDur" type="number" min="5" max="480" step="5" value="40" required></div></div>
+<div><label for="tDur">Duração (minutos)</label><input id="tDur" type="number" min="5" max="480" step="5" value="40" required></div>
+<!-- Valor da consulta (usado na receita dos Indicadores). -->
+<div><label for="tValor">Valor da consulta (R$)</label><input id="tValor" inputmode="decimal" placeholder="Ex.: 150" autocomplete="off"></div></div>
 <!-- Marcar se é um retorno. -->
 <label class="check" style="margin-top:1rem"><input id="tRet" type="checkbox">É um retorno</label>
-<button class="btn" style="margin-top:1rem">Salvar tipo</button></form></section>
+<!-- Botão que salva o tipo de consulta. -->
+<button class="btn" style="margin-top:1rem">Salvar tipo</button></form>
+
+<!-- Convênios que a clínica aceita: o paciente escolhe um deles ao agendar (não digita). -->
+<h2 style="margin-top:2rem">Convênios aceitos</h2>
+<p class="msg">Cadastre os convênios da clínica. O paciente verá só estes na hora de agendar (mais "Particular", que já existe para todos). O intervalo é o prazo mínimo entre uma consulta e o retorno pelo mesmo convênio: use 30 para os convênios que só aceitam de 30 em 30 dias, ou 0 para não restringir.</p>
+<div class="card tabela"><table><thead><tr><th>Convênio</th><th>Dias entre consultas</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="tbConv"></tbody></table></div>
+<form id="fConv" class="card fundo"><h3>Novo convênio</h3><div class="linha">
+<div><label for="cNome">Nome do convênio</label><input id="cNome" required maxlength="80" placeholder="Ex.: Unimed"></div>
+<div><label for="cDias">Dias entre consultas</label><input id="cDias" type="number" min="0" max="365" value="30" required></div></div>
+<button class="btn" style="margin-top:1rem">Salvar convênio</button></form></section>
 
 <!-- ABA EXPEDIENTES (horários de trabalho de cada profissional). -->
 <section data-painel="expedientes" hidden>
@@ -72,10 +102,12 @@
 <div><label for="eIni">Início</label><input id="eIni" type="time" value="08:00" required></div>
 <!-- Hora de término. -->
 <div><label for="eFim">Fim</label><input id="eFim" type="time" value="12:00" required></div></div>
+<!-- Botão que adiciona o horário de expediente. -->
 <button class="btn" style="margin-top:1rem">Adicionar</button></form></section>
 
 <!-- ABA LEMBRETES: envio de lembretes por WhatsApp. -->
 <section data-painel="lembretes" hidden>
+<!-- Aba de lembretes: envio um dia antes da consulta. -->
 <p class="msg" style="max-width:62ch">Envie o lembrete um dia antes. O paciente recebe um link para confirmar ou cancelar a consulta, e o resultado aparece aqui.</p>
 <div style="display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;margin-bottom:1rem">
 <!-- Data das consultas (começa em amanhã). -->
@@ -87,6 +119,7 @@
 
 <!-- ABA BLOQUEIOS (férias, feriados, ausências). -->
 <section data-painel="bloqueios" hidden>
+<!-- Aba de bloqueios: férias, feriados e ausências. -->
 <p class="msg" style="max-width:62ch">Bloqueie férias, feriados ou ausências. Nesses períodos o paciente não vê horários. Consultas já marcadas não são canceladas: reagende ou cancele pela Agenda do dia.</p>
 <!-- Tabela dos bloqueios. -->
 <div class="card tabela"><table><thead><tr><th>Quem</th><th>Período</th><th>Motivo</th><th>Ação</th></tr></thead><tbody id="tbBloq"></tbody></table></div>
@@ -111,6 +144,7 @@
 
 <!-- ABA LISTA DE ESPERA. -->
 <section data-painel="espera" hidden>
+<!-- Aba de lista de espera: pacientes que pediram aviso quando um horário vagar. -->
 <p class="msg" style="max-width:62ch">Pacientes que pediram aviso quando vagar um horário. Quando alguém cancela ou reagenda, quem tem horário livre para o seu tipo de consulta passa a ver "Vaga liberada" em Meus agendamentos.</p>
 <!-- Tabela de quem está esperando. -->
 <div class="card tabela"><table><thead><tr><th>Paciente</th><th>Dia</th><th>Profissional</th><th>Tipo</th><th>Situação</th></tr></thead><tbody id="tbEspera"></tbody></table></div></section>
@@ -121,17 +155,24 @@
 <!-- Período do relatório: data inicial e final. -->
 <div><label for="rDe">De</label><input id="rDe" type="date"></div><div><label for="rAte">Até</label><input id="rAte" type="date"></div>
 <!-- Botão que gera o relatório. -->
-<button class="btn" data-gerar>Gerar relatório</button></div>
+<button class="btn" data-gerar>Gerar relatório</button> <button type="button" class="btn sec" id="expRel">Exportar (CSV)</button></div>
 <!-- Aqui o main.js desenha os totais e as tabelas. -->
 <div id="relBox" aria-live="polite"></div></section>
+<!-- ABA INDICADORES: gráficos (pacientes novos e que voltaram, faltas, dias e horários). O main.js desenha tudo aqui. -->
+<section data-painel="indicadores" hidden><div id="indBox" aria-live="polite"></div></section>
+<!-- ABA PERFIL E PLANO: página pública da clínica, unidades e plano. O main.js desenha tudo aqui. -->
+<section data-painel="perfil" hidden><div id="perfilBox" aria-live="polite"></div></section>
 </main>
 <!-- Quadro das mensagens flutuantes (o main.js escreve aqui). -->
 <div id="aviso" role="status" aria-live="polite"></div>
 <!-- API falsa (só é usada quando USE_MOCK = true em api.js). -->
-<script src="../js/mock.js?v=15"></script>
+<script src="../js/mock.js?v=24"></script>
 <!-- Comunicação com a API (servidor PHP). -->
-<script src="../js/api.js?v=15"></script>
+<script src="../js/api.js?v=24"></script>
 <!-- Lógica da tela. -->
-<script src="../js/main.js?v=15"></script>
+<script src="../js/main.js?v=24"></script>
+<script src="../js/tema3.js?v=24"></script>
+<!-- PWA: service worker e botão de instalar. -->
+<script src="../js/pwa.js?v=2"></script>
 </body>
 </html>
