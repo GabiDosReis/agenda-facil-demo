@@ -4,14 +4,23 @@
 <head>
 <!-- Codificação dos caracteres (os acentos funcionam). -->
 <meta charset="utf-8">
+<!-- Aplica o tema claro/escuro ANTES de a página aparecer (evita piscar). -->
+<script>try{var t=localStorage.getItem("af_tema");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="escuro";if(t)document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>
 <!-- Faz a página se ajustar à largura do celular. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Título que aparece na aba do navegador. -->
 <!-- Ícone da aba do navegador. -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
+<!-- PWA: manifesto, cor da barra do navegador e ícone para a tela inicial (iPhone). -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1D5FCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AgendaFácil">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <title>Cadastrar clínica · AgendaFácil</title>
 <!-- Liga o arquivo de estilos (cores e layout). -->
-<link rel="stylesheet" href="../css/style.css?v=15">
+<link rel="stylesheet" href="../css/style.css?v=25">
+<link rel="stylesheet" href="../css/tema3.css?v=27">
 </head>
 <!-- data-page diz ao main.js qual tela é esta. -->
 <body data-page="cadastro-clinica">
@@ -23,18 +32,30 @@
 <div class="estreito" style="margin:auto">
 <!-- Escolha do tipo de cadastro: paciente (outra página) ou clínica (esta página). -->
 <nav class="tabs dois" aria-label="Tipo de cadastro"><a href="cadastro.html">Uso pessoal</a><a href="cadastro-clinica.html" aria-current="page">Uso clínico</a></nav>
+<!-- Título do formulário de cadastro da clínica. -->
 <h1>Cadastrar clínica</h1>
+<p class="lead">Em 3 passos: escolha o plano, preencha os dados da clínica e crie o seu acesso.</p>
 <!-- Formulário de cadastro da clínica e do responsável (o main.js trata o envio). -->
 <form id="form" class="card" novalidate>
-<!-- Dados da clínica. -->
-<h2 style="margin-top:0;font-size:1.1rem">Dados da clínica</h2>
+<!-- PASSO 1: escolha do plano (obrigatório). Dois cartões grandes, um por plano. -->
+<h2 style="margin-top:0;font-size:1.1rem">1. Escolha o seu plano</h2>
+<fieldset class="planos-escolha" aria-describedby="planoDica">
+<legend class="sr">Plano</legend>
+<label class="plano-opcao"><input type="radio" name="plano" value="consultorio"><span class="plano-corpo"><b>Consultório</b><span class="plano-preco">R$ 79<small>/mês</small></span><span>Até 2 profissionais e 1 unidade.</span><small>Para quem atende sozinho ou em dupla.</small></span></label>
+<label class="plano-opcao"><input type="radio" name="plano" value="clinica"><span class="plano-corpo"><b>Clínica</b><span class="plano-preco">R$ 149<small>/mês</small></span><span>Até 10 profissionais e 3 unidades.</span><small>Para clínicas com equipe maior.</small></span></label>
+</fieldset>
+<p class="msg" id="planoDica">Valores sugeridos, sujeitos a combinação. Você pode mudar de plano depois.</p>
+<!-- PASSO 2: dados da clínica. -->
+<h2 style="font-size:1.1rem;margin-top:1.4rem">2. Dados da clínica</h2>
+<!-- Dados da clínica: nome, CNPJ, telefone e endereço. -->
 <label for="clinica">Nome da clínica</label><input id="clinica" autocomplete="organization" required>
 <!-- CNPJ (inputmode=numeric abre o teclado numérico no celular). -->
 <label for="cnpj">CNPJ</label><input id="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" required>
 <label for="telc">Telefone da clínica</label><input id="telc" type="tel" autocomplete="tel" required>
 <label for="endereco">Endereço (opcional)</label><input id="endereco" autocomplete="street-address">
 <!-- Dados de quem vai administrar o painel. -->
-<h2 style="font-size:1.1rem;margin-top:1.4rem">Responsável pelo painel</h2>
+<h2 style="font-size:1.1rem;margin-top:1.4rem">3. Responsável pelo painel</h2>
+<!-- Dados do responsável (administrador): nome, e-mail e senha com confirmação. -->
 <label for="nome">Nome completo</label><input id="nome" autocomplete="name" required>
 <label for="email">E-mail (será o seu login)</label><input id="email" type="email" autocomplete="email" required>
 <label for="senha">Senha (mínimo 8 caracteres)</label><input id="senha" type="password" autocomplete="new-password" required>
@@ -51,10 +72,13 @@
 <!-- Quadro das mensagens flutuantes (o main.js escreve aqui). -->
 <div id="aviso" role="status" aria-live="polite"></div>
 <!-- API falsa (só é usada quando USE_MOCK = true em api.js). -->
-<script src="../js/mock.js?v=15"></script>
+<script src="../js/mock.js?v=25"></script>
 <!-- Comunicação com a API (servidor PHP). -->
-<script src="../js/api.js?v=15"></script>
+<script src="../js/api.js?v=25"></script>
 <!-- Lógica da tela. -->
-<script src="../js/main.js?v=15"></script>
+<script src="../js/main.js?v=25"></script>
+<script src="../js/tema3.js?v=25"></script>
+<!-- Service worker (notificações e abertura rápida). -->
+<script src="../js/pwa.js?v=2"></script>
 </body>
 </html>
